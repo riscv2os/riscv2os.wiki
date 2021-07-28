@@ -1,4 +1,4 @@
-# 無作業系統的系統
+# 無作業系統的嵌入式系統
 
 專案 -- https://github.com/cccriscv/mini-riscv-os/tree/master/01-HelloOs
 
