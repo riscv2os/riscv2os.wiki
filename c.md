@@ -50,4 +50,38 @@ char *p = 100;
 
 因為指標 p 設為 100， *p = 'b' 就代表要在記憶體位址 100 的那格寫入 'b' 字元，但是記憶體位址 100 的地方，有可能是《其他程式的區域，或者是作業系統區域，或者是透過 MMU映射的某分頁，該分頁可能有程式或資料，或者根本不存在 ...》。
 
+所以這樣的程式是很危險的，指標亂指所造成的危害，是 C 語言 bug 之所以很多的原因！
+
+但是，C 語言為何要允許指標亂指呢？不能約束一下嗎？
+
+答案是，約束指標亂指的行為，除了會造成執行效能下降 (必須插入程式碼做邊界檢查) ，也會造成 C 語言很難被用來寫《嵌入式系統或作業系統》之類的程式。
+
+讓我們用 mini-riscv-os 的一段程式碼來說明 C 語言在嵌入式系統的用法。
+
+```cpp
+#include <stdint.h>
+
+#define UART        0x10000000
+#define UART_THR    (uint8_t*)(UART+0x00) // THR:transmitter holding register
+#define UART_LSR    (uint8_t*)(UART+0x05) // LSR:line status register
+#define UART_LSR_EMPTY_MASK 0x40          // LSR Bit 6: Transmitter empty; both the THR and LSR are empty
+
+int lib_putc(char ch) {
+	while ((*UART_LSR & UART_LSR_EMPTY_MASK) == 0);
+	return *UART_THR = ch;
+}
+
+void lib_puts(char *s) {
+	while (*s) lib_putc(*s++);
+}
+
+int os_main(void)
+{
+	lib_puts("Hello OS!\n");
+	while (1) {}
+	return 0;
+}
+```
+
+
 
