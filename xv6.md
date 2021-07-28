@@ -1,9 +1,9 @@
 # RISC-V 處理器上的 xv6 作業系統閱讀筆記 
 
 1. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
-2. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
-3. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
-4. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
-5. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
-6. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
-7. [理解檔案表 -- 從 cat.c 的 write() 指令開始追蹤](xv6CatWrite)
+2. [理解檔案系統結構 -- 從 cat.c 的 open() 指令開始追蹤](xv6CatRead)
+3. [核心 kernel -- 從 entry.S 開始追蹤](xv6Kernel)
+4. [使用者行程 -- 從 init 開始追蹤 fork+exec](xv6ForkExec)
+5. [中斷 Interrupt (Trap)](xv6Trap)
+6. [記憶體管理單元 mmu -- 分頁表的使用](xv6Mmu)
+7. [平行與鎖 lock -- 多核心的控管](xv6Lock)
