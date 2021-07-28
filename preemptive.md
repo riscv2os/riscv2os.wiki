@@ -1,4 +1,4 @@
-# 05-Preemptive -- RISC-V 的嵌入式作業系統
+# 搶先式多工
 
 [lib.c]: https://github.com/ccc-c/mini-riscv-os/blob/master/05-Preemptive/lib.c
 [os.c]: https://github.com/ccc-c/mini-riscv-os/blob/master/05-Preemptive/os.c
