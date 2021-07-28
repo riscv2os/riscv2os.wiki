@@ -58,6 +58,8 @@ char *p = 100;
 
 讓我們用 mini-riscv-os 的一段程式碼來說明 C 語言在嵌入式系統的用法。
 
+* https://github.com/cccriscv/mini-riscv-os/blob/master/01-HelloOs/os.c
+
 ```cpp
 #include <stdint.h>
 
@@ -105,7 +107,7 @@ UART_THR = 0x10000000;
 
 透過這樣的機制，搭配 C 語言飛快的執行速度，還有 UNIX+C 成功主導了作業系統市場，整個程式世界才會走到今天這個局面，而這也是 C 語言為何重要的原因。
 
-理解了這件事，我們就可以開始這趟 C 語言之旅，我會帶領大家逐步走向《作業系統開發之路》，透過實作體驗《當年 Dennis Richie & Ken Thompson 是如何發展出 UNIX+C 的過程》。
+理解了這件事，就可以開始這趟 C 語言之旅了，我會帶領大家逐步走向《作業系統開發之路》，透過實作體驗《當年 Dennis Richie & Ken Thompson 是如何發展出 UNIX+C 的過程》。
 
 
  
