@@ -58,7 +58,7 @@ char *p = 100;
 
 讓我們用 mini-riscv-os 的一段程式碼來說明 C 語言在嵌入式系統的用法。
 
-* https://github.com/cccriscv/mini-riscv-os/blob/master/01-HelloOs/os.c
+來源 -- https://github.com/cccriscv/mini-riscv-os/blob/master/01-HelloOs/os.c
 
 ```cpp
 #include <stdint.h>
