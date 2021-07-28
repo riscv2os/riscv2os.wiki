@@ -200,7 +200,7 @@ trap_vector:
 
 當中斷發生時，中斷向量表 `trap_vector()` 會呼叫 `trap_handler()` :
 
-```c=
+```c
 reg_t trap_handler(reg_t epc, reg_t cause)
 {
   reg_t return_pc = epc;
@@ -335,7 +335,7 @@ csrr	a0, mepc # a0 => arg1 (return_pc) of trap_handler()
 
 最後，記得在 Kernel 開機時導入 trap 以及 timer 的初始化動作:
 
-```c=
+```c
 void os_start()
 {
 	lib_puts("OS start\n");
