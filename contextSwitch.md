@@ -2,7 +2,7 @@
 
 專案 -- https://github.com/ccc-c/mini-riscv-os/tree/master/02-ContextSwitch
 
-在前一章的 [01-HelloOs](01-HelloOs.md) 中我們介紹了如何在 RISC-V 架構下印出字串到 UART 序列埠的方法，這一章我們將往作業系統邁進，介紹神秘的《內文切換》(Context-Switch) 技術。
+在前一章的 [HelloOs](helloOs) 中我們介紹了如何在 RISC-V 架構下印出字串到 UART 序列埠的方法，這一章我們將往作業系統邁進，介紹神秘的《內文切換》(Context-Switch) 技術。
 
 ## os.c
 
