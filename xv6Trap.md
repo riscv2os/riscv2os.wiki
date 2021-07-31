@@ -1,4 +1,4 @@
-# xv6 作業系統閱讀筆記 (5) 中斷 Interrupt (Trap)
+# xv6: 5. 中斷 Interrupt (Trap)
 
 ## main.c
 
