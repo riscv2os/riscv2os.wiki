@@ -1,4 +1,4 @@
-# 在 RISCV 上從頭設計 C+UNIX 之路
+# xv6: 在 RISCV 上從頭設計 C+UNIX 之路
 
 > 真正的 C 程序員，應該親身體驗當年 K&D 創建 C+UNIX 的過程
 
