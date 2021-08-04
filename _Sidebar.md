@@ -1,4 +1,4 @@
-# [從 RISC-V 處理器到 UNIX 作業系統](Home)
+# [從處理器到作業系統](Home)
 
 * [RISC-V 處理器](riscv)
 * [C 語言開發工具](ctool)
