@@ -137,3 +137,8 @@ inferior exit code 0
     > 常數部分為 sign-extended 12-bit ，會將 12-bit 做 sign-extension 成 32-bit 後，再與 rs1 暫存器做加法運算，將結果寫入 rd 暫存器，addi rd, rs1, 0 可被用來當做 mov 指令。
     
     將結果寫回相關暫存器後， handler 會將 Program counter 指到下一個記憶體位置後回傳結果。
+
+## 參考文獻
+- [AwesomeCS wiki](https://github.com/ianchen0119/AwesomeCS/wiki)
+- [2020q3 專題: RISC-V 模擬器](https://hackmd.io/@sysprog/HJOpsvFqP?fbclid=IwAR1taUEhwvhZIkOXeAKXdDtorOILa8JeIYJIVeoYpSaplCiX99w7JSkX3WE#%E5%88%A9%E7%94%A8-computed-go-%E5%8A%A0%E9%80%9F-main-loop-%E9%81%8B%E4%BD%9C)
+- [rv32emu-next](https://github.com/sysprog21/rv32emu-next)
