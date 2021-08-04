@@ -121,16 +121,13 @@ mstatus 紀載了大量的資料，根據 RISC-V 架構的規定:
 MPIE 用來存放異常發生前 MIE 域的值。當異常結束後就可以利用 MPIE 還原 MIE 的值。
 - MPP 
 紀錄異常發生前的工作模式，在 RISC-V 規格書中，有以下幾種模式:
-  1. Machine Mode 
-  2. User Mode
-  3. Supervisor Mode
 
-| Level | Encoding | Name | Abbreviation |
-| ----- | ----- | ----- | ----- |
-| 0 | 00 | User/Application | U |
-| 1 | 01 | Supervisor | S |
-| 2 | 10 | Reserved | - |
-| 3 | 11 | Machine | M |
+  | Level | Encoding | Name | Abbreviation |
+  | ----- | ----- | ----- | ----- |
+  | 0 | 00 | User/Application | U |
+  | 1 | 01 | Supervisor | S |
+  | 2 | 10 | Reserved | - |
+  | 3 | 11 | Machine | M |
 
 #### 6. 退出異常狀態
 
