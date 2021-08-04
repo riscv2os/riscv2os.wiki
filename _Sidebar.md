@@ -1,10 +1,10 @@
 # [從 RISC-V 到 UNIX](Home)
 
-* [RISC-V 處理器](riscv)
-* [C 語言開發工具](ctool)
-* [自製嵌入式作業系統](eos)
-* [xv6 作業系統](xv6)
-* [xv7 作業系統](xv7)
+1. [RISC-V 處理器](riscv)
+2. [C 語言開發工具](ctool)
+3. [自製嵌入式作業系統](eos)
+4. [xv6 作業系統](xv6)
+5. [xv7 作業系統](xv7)
 
 
 
