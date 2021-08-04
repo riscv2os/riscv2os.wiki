@@ -57,7 +57,7 @@
 
 ### 異常處理
 
-1.  Trap
+#### 1. Trap
     當異常發生時，處理器會停止手邊的工作，再將 Program counter 的位址指向 mtvec 所指的位址並開始執行。這樣的行為就好像是主動跳入陷阱一樣，因此，在 RISC-V 的架構中將這個動作定義為 `Trap` 。
     > 補充: mtvec 是一個可讀可寫的暫存器，開發者可以透過軟體修改其值。
     > ![](https://i.imgur.com/o7SYf6N.png)
@@ -67,14 +67,14 @@
     > BASE + 4 X CAUSE
     > !這邊的 CAUSE 值等同於 mcause register 所表示的值。
 
-2.  更新 CSR Register (mcause)
+#### 2. 更新 CSR Register (mcause)
     在 RISC-V 架構中有定義:
     當進入異常時硬體會更新 mcause register 的值，開發者可以透過軟體去讀取 mcause 以分析造成異常的具體原因。
 
     ![](https://i.imgur.com/zmuknQr.png)
 
     > mcause 的最高位 (MSB) 用來記錄是否為 interrupt ，其餘 31 位都用來表示異常編號。
-3.  更新 CSR Register (mepc)
+#### 3. 更新 CSR Register (mepc)
     mepc Register 被用來存放跳入 Trap 前 PC 指向的指令位址，待異常處理結束後， PC 會將 mepc 存放的指令位址讀入並開始執行。
     需要注意的是， mepc 在中斷和異常發生時會有不同的行為:
     - 異常發生時
@@ -89,7 +89,7 @@
         若異常是由 ecall 或是 ebreak 造成的，則參照中斷發生時的情況處理。否則會造成 ecall 以及 ebreak 重複呼叫形成無窮迴圈。
         > 關於 ecall 以及 ebreak ，請參考 RV32I 指令集。
     > 補充: mepc register 也是一個可讀可寫的暫存器。因此，我們同樣可以利用軟體修改它的值。
-4.  更新 CSR Register (mtval)
+#### 4. 更新 CSR Register (mtval)
     mtval register 又稱為 mbadaddr register ，在 RISC-V 的規格書有定義:
     > 當進入異常時，硬體會自動更新 mtval register 的值，以紀錄造成異常發生的暫存器訪問地址或是指令編碼。
 
@@ -97,11 +97,11 @@
     - 暫存器訪問造成的異常
         包括如硬件斷點、存取指令、儲存器讀寫時造成的異常。這時，硬體會將儲存器訪問的地址記錄到 mtval 當中。
     - 非法指令造成的異常
-        之前在[透過 RISC-V 模擬器搞懂指令管線化](#)一文已經有提到:
+
         > 除了 RVC 指令集外，其他合法 RISC-V 指令集的 OPCODE 末兩碼都是 11 。
         
-        因此，在本篇就不會再對合法指令的定義多加贅述。在這個情況中，硬體會將非法的指令編碼記錄到 mtval 當中。
-5.  更新 CSR Register (mstatus)
+       在這個情況中，硬體會將非法的指令編碼記錄到 mtval 當中。
+#### 5. 更新 CSR Register (mstatus)
     mstatus 紀載了大量的資料，根據 RISC-V 架構的規定:
     當進入異常時，硬體會自動更新 mstatus 的某些域值。
     ![format of mstatus](https://lists.riscv.org/g/tech-j-ext/attachment/9/0)
@@ -116,7 +116,7 @@
         2. User Mode
         3. Supervisor Mode
     ![](https://pic4.zhimg.com/v2-7bf0a562e65f43fc5c696b368a76cd17_b.jpg)
-6.  退出異常狀態
+#### 6. 退出異常狀態
     當異常處理程序完成後，需要從異常服務退出。在 RISC-V 架構中定義了一組用於退出異常的指令 (Trap-Return Instruction) ，包括:
     1. MRET
     2. SRET
