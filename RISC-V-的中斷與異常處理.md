@@ -35,25 +35,25 @@ RISC-V 定義了一系列的指令讓開發者能夠對 CSR 暫存器進行操�
 ```assembly=
 csrsi mstatus, (1 << 2)
 ```
-上面的指令會將 mstatus 從 LSB 數起的第三個位置設成 1 。
+上面的指令會將 mstatus 從 LSB 數起的第三個位置設成 1。
 - csrc
 把 CSR 中指定的 bit 設為 0。
 ```assembly=
 csrsi mstatus, (1 << 2)
 ```
-上面的指令會將 mstatus 從 LSB 數起的第三個位置設成 0 。
+上面的指令會將 mstatus 從 LSB 數起的第三個位置設成 0。
 - csrr[c|s]
 將 CSR 的值讀入通用暫存器。
 ```assembly=
 csrr to, mscratch
 ```
 - csrw
-將通用暫存器的值寫入 CSR 。
+將通用暫存器的值寫入 CSR。
 ```assembly=
 csrw	mepc, a0
 ```
 - csrrw[i]
-將 csr 的值寫入 rd 後，且將 rs1 的值寫入 csr 。
+將 csr 的值寫入 rd 後，且將 rs1 的值寫入 CSR。
 ```assembly=
 csrrw rd, csr, rs1/imm
 ```
@@ -143,7 +143,7 @@ mtval register 又稱為 mbadaddr register ，在 RISC-V 的規格書有定義:
     包括如硬件斷點、存取指令、儲存器讀寫時造成的異常。這時，硬體會將儲存器訪問的地址記錄到 mtval 當中。
 - 非法指令造成的異常
 
-    > 除了 RVC 指令集外，其他合法 RISC-V 指令集的 OPCODE 末兩碼都是 11 。
+    > 除了 RVC 指令集外，其他合法 RISC-V 指令集的 OPCODE 末兩碼都是 11。
         
    在這個情況中，硬體會將非法的指令編碼記錄到 mtval 當中。
 #### 5. 更新 CSR Register (mstatus)
@@ -154,7 +154,7 @@ mstatus 紀載了大量的資料，根據 RISC-V 架構的規定:
 ![format of mstatus](https://lists.riscv.org/g/tech-j-ext/attachment/9/0)
 
 - MIE
-    當 MIE 域的值為 1 時，為 Enable 。反之為 Disable 。
+    當 MIE 域的值為 1 時，為 Enable，反之為 Disable。
     > 簡單來說，就是決定處理器要不要受理中斷請求。
 - MPIE
 MPIE 用來存放異常發生前 MIE 域的值。當異常結束後就可以利用 MPIE 還原 MIE 的值。
@@ -175,13 +175,13 @@ MPIE 用來存放異常發生前 MIE 域的值。當異常結束後就可以利�
 2. SRET
 3. URET
 
-分別對應了 Machine Mode, Supervisor Mode 以及 User Mode 。
+分別對應了 Machine Mode, Supervisor Mode 以及 User Mode。
 使用 MRET 指令退出異常後，硬體會做兩件事情:
 1. 從 mepc 指向的指令位址開始執行
 2. 更新 mstatus register
     同樣以 Machine Mode 為例:
     - 將 MIE 更新為 MPIE 的值。
-    - 將 MPIE 域的值更新為 1 。
+    - 將 MPIE 域的值更新為 1。
     > 注意! MIE 域僅是反映中斷是否接受處理，其控制權仍取決於 MIE Register 中的 MEIE 域。
 
 ## 中斷
@@ -197,7 +197,7 @@ MPIE 用來存放異常發生前 MIE 域的值。當異常結束後就可以利�
 ### External Interrupt
 
 External Interrupt 是指源自處理器外部造成的中斷，像是 UART 、 GPIO 等外部設備產生的中斷。
-通常，因為有多個外部設備，在處理器外面會有一個控制器先將外部的中斷請求做預處理，等到處理完成後，若處理器沒有關閉 Interrupt 的功能，處理器才會真正執行中斷。這個外部控制器叫做: Programmable Interrupt Controller 。此外， RISC-V 也定義了 Platform Level Interrupt ，細節會在文章的後面補充。
+通常，因為有多個外部設備，在處理器外面會有一個控制器先將外部的中斷請求做預處理，等到處理完成後，若處理器沒有關閉 Interrupt 的功能，處理器才會真正執行中斷。這個外部控制器叫做: Programmable Interrupt Controller。此外， RISC-V 也定義了 Platform Level Interrupt ，細節會在文章的後面補充。
 > 補充:
 > RISC-V 架構對中斷的定義保留了很大的空間，以 mcause register 為例，在 Interrupt 的定義上， Exception Code >= 12 都是被保留的，方便進行擴充。
 >
@@ -208,7 +208,8 @@ RISC-V 架構有規定，系統平台必須要有一個計時器。並且，該�
 > 補充:
 > 我們可以在 CSR Register 的介紹中看到， mtime 以及 mtimecmp 並沒有被歸類在 CSR 暫存器中而是被放在 Memory address mapped 類，這是因為 RISC-V 並沒有定義這兩個暫存器的 Memory mapped address ，具體位址交給 SoC 的系統製造商決定。
 ### Software Interrupt
-> 诶斗...如同字面上的意思，就是軟體自己造成的中斷。
+
+由軟體觸發的中斷，常用於 System call。
 
 該中斷是否屏蔽由 MIE Register 的 MSIE 域控制，等待標誌則反映在 MSIP 域上。
 
@@ -223,20 +224,20 @@ RISC-V 定義了 MIE Register ，讓它可以控制中斷的屏蔽。
 ![MIE](https://i.imgur.com/NsRJ6CF.png)
 
 以 MEIE 為例，
-- 字首 `M` 代表 Machine Mode ，字首若是 `U` 及 `S` 則代表 `User Mode`、 `Supervisor Mode` 。
-- 第二個字母 `E` 代表 `External Interrupt` ，字母若是 `T` 、 `S` 則代表 `Timer Interrupt` 以及 `Software Interrupt` 。
--  第三個字母 `I` 代表 `Interrupt` 。
--  第四個字母 `E`  代表 `Enable` 。
+- 字首 `M` 代表 Machine Mode ，字首若是 `U` 及 `S` 則代表 `User Mode`、 `Supervisor Mode`。
+- 第二個字母 `E` 代表 `External Interrupt` ，字母若是 `T` 、 `S` 則代表 `Timer Interrupt` 以及 `Software Interrupt`。
+-  第三個字母 `I` 代表 `Interrupt`。
+-  第四個字母 `E`  代表 `Enable`。
 ### 中斷等待
 RISC-V 定義了 MIP Register ，可以用來查詢中斷的等待狀態。
 
 ![MIP](https://i.imgur.com/UarSrCA.png)
 
 以 MEIP 為例，
-- 字首 `M` 代表 Machine Mode ，字首若是 `U` 及 `S` 則代表 `User Mode`、 `Supervisor Mode` 。
-- 第二個字母 `E` 代表 `External Interrupt` ，字母若是 `T` 、 `S` 則代表 `Timer Interrupt` 以及 `Software Interrupt` 。
--  第三個字母 `I` 代表 `Interrupt` 。
--  第四個字母 `P`  代表 `Pending` 。
+- 字首 `M` 代表 Machine Mode ，字首若是 `U` 及 `S` 則代表 `User Mode`、 `Supervisor Mode`。
+- 第二個字母 `E` 代表 `External Interrupt` ，字母若是 `T` 、 `S` 則代表 `Timer Interrupt` 以及 `Software Interrupt`。
+-  第三個字母 `I` 代表 `Interrupt`。
+-  第四個字母 `P`  代表 `Pending`。
 
 > !補充->中斷的優先級:
 > External > Software > Timer
@@ -249,7 +250,7 @@ RISC-V 定義了 MIP Register ，可以用來查詢中斷的等待狀態。
 - 進入異常時， mstatus 的 MIE 域會被更新為 0 ，代表中斷被關閉，處理器直到中斷退出前不會處理新的中斷請求。
 
 當然，如果真的有中斷嵌套的需求，開發者也可以利用軟體做到:
-- 將 msatus 的 MIE 域設為 1 。
+- 將 msatus 的 MIE 域設為 1。
 - 考慮中斷的優先級，將 MIE Register 相對應的域做設定。
 
 ## 參考文獻
