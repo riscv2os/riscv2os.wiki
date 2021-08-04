@@ -1,4 +1,4 @@
-# 從 C 語言到 RISC-V 作業系統設計
+# riscv2os -- RISC-V 處理器上的 UNIX 作業系統
 
 * [C 語言的設計理念](c)
 * [RISC-V 處理器](riscv)
