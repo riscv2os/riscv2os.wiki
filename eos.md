@@ -2,5 +2,5 @@
 2. [內文切換](eosContextSwitch)
 3. [協同式多工](eosMultiTasking)
 4. [時間中斷](timer)
-5. [搶先式多工](preemptive)
+5. [搶先式多工](eosPreemptive)
 6. [嵌入式作業系統](embedOs)
