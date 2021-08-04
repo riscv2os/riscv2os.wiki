@@ -4,7 +4,7 @@ xv7 作業系統是擴充自 [xv6-riscv](xv6) 的一個教學型作業系統，�
 
 1. [xv7: tcp/ip/ethernet 網路堆疊](xv7net)
 2. [xv7: mmap 共用記憶體](xv7mmap)
-3. [xv7: 擴大 xv7 的檔案大小限制 -- 在 inode 上將入雙層間接連結](xv7bigfile)
+3. [xv7: 擴大檔案大小限制 -- 加入雙層間接連結](xv7bigfile)
 4. [xv7: 一個小型的 c 語言編譯器 (c4)](xv7c4)
 5. 加入常用的標準 C 函式庫 (lib5) 。
 6. 加入一個小型的編輯器 (kilo)
