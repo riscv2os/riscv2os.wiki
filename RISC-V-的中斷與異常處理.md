@@ -251,3 +251,11 @@ RISC-V 定義了 MIP Register ，可以用來查詢中斷的等待狀態。
 當然，如果真的有中斷嵌套的需求，開發者也可以利用軟體做到:
 - 將 msatus 的 MIE 域設為 1 。
 - 考慮中斷的優先級，將 MIE Register 相對應的域做設定。
+
+## 參考文獻
+ - [rCore-Tutorial V3 Document](https://rcore-os.github.io/rCore-Tutorial-deploy/)
+ - [迈克老狼2012](https://www.cnblogs.com/mikewolf2002/p/11314583.html)
+ - [RISC-V架構與嵌入式開發快速入門](#)
+ - [RISC-V异常与中断机制概述](http://www.sunnychen.top/2019/07/06/RISC-V%E5%BC%82%E5%B8%B8%E4%B8%8E%E4%B8%AD%E6%96%AD%E6%9C%BA%E5%88%B6%E6%A6%82%E8%BF%B0/)
+ - [RISC-V Privileged 指令集简介](https://longfangsong.github.io/2020/10/20/RISC-V-Privileged%E6%8C%87%E4%BB%A4%E9%9B%86%E7%AE%80%E4%BB%8B/)
+ - [RISC-V 特权指令集入门](https://juejin.cn/post/6891962672892837901)
