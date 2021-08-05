@@ -1,5 +1,3 @@
-# GNU Debugger
-
 GNU Debugger ， 簡稱 **GDB** ，是 GNU 軟體系統中的除錯器，由於其具有可移植的優點，在現今的主流處理器架構與作業系統平台上都可以看見 GDB 的身影。
 
 ## 使用 GDB 進行除錯
@@ -175,6 +173,8 @@ The process will be suspended automatically until you press the key `c` (continu
 
 
 ## Reference
+> 本篇內文經原作者授權，轉自 [AwesomeCS wiki](https://github.com/ianchen0119/AwesomeCS/wiki/3-2-GNU-Debugger)。
+
 - [[轉貼]GDB 介紹](https://b8807053.pixnet.net/blog/post/336154079-%5B%E8%BD%89%E8%B2%BC%5Dgdb-%E4%BB%8B%E7%B4%B9)
 - [SystemProgramming](https://github.com/angrave/SystemProgramming)
 - [Debugging Under Unix: gdb Tutorial](http://www.cs.cmu.edu/~gilpin/tutorial/)
