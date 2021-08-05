@@ -529,4 +529,19 @@ virtio_disk_intr()
 
 看完 xv6 的中斷之後，我們下一篇將進入《記憶體管理》 mmu 的主題，特別是有關分頁表與虛擬位址如何對應到實體位址的那些事情，我們下回見！
 
+### 動腦時間
+
+在 OS 恐龍書中有提到，作業系統一般會在 User Mode 與 Kernel Mode 之間切換， Kernel Mode 具有更高的系統控制權且掌管了多數的硬體資源。 而 User Mode 通常用於執行 User Application ，如果 User Application 呼叫了 System call ，系統才會切換到 Kernel Mode 進行處理，並在處理完成後退回 User Mode。
+
+![](https://camo.githubusercontent.com/75f3430dad268157c02c40ebf90f8e65e7d8f1364d3dd8b81fccd0c90ebd140b/68747470733a2f2f692e696d6775722e636f6d2f655449354569712e706e67)
+
+實際上，作業系統在實現 User/Kernel mode switching 時，也會為了區隔兩個模式的權限而使用處理器中不同的特權模式:
+
+![](https://camo.githubusercontent.com/8aebaff792966db87cc239bfd9ce24b694fa6d327008f6a261a97aadf678ecab/68747470733a2f2f692e696d6775722e636f6d2f6e37697a7036372e706e67)
+
+而這些程式碼其實也實作進了 trap.c 之中，讀者可以嘗試花一點時間追蹤程式碼來釐清作業系統行為，想必會別有一番收穫!
+> 如果毫無頭緒，也可以參考本文的參考文獻。
+
+## 參考文獻
+- [AwesomeCS wiki](https://github.com/ianchen0119/AwesomeCS/wiki/4-11-%E4%BD%9C%E6%A5%AD%E7%B3%BB%E7%B5%B1::%E6%B7%BA%E8%AB%87%E7%89%B9%E6%AC%8A%E6%A8%A1%E5%BC%8F%E8%88%87%E6%A8%A1%E5%BC%8F%E5%88%87%E6%8F%9B)
 
