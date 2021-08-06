@@ -1,6 +1,12 @@
 # PicoRv32 -- RISC-V 處理器實作
 
+## 參考
+
 * https://github.com/riscv2os/picorv32
+* https://github.com/riscv2os/picorv
+* https://github.com/SymbiFlow
+* https://github.com/YosysHQ/yosys
+* [one man army（孤胆英雄）3 - 硬件界的RMS--创造FPGA的gcc！](https://zhuanlan.zhihu.com/p/346512081)
 
 ## 修改 Makefile 為 ccc.mk 後的測試結果
 
