@@ -12,7 +12,7 @@ xv6 的分頁表資料結構，定義在 riscv.h 裡面，名稱是 pagetable_t�
 
 RISC-V 處理器的分頁表結構如下圖所示，其中虛擬位址的前 25 位 EXT 部分是未來擴充用，目前還沒用上。
 
-![](../img/Figure3.1.png)
+![](./img/Figure3.1.png)
 
 kernel/riscv.h
 
@@ -299,7 +299,7 @@ walk(pagetable_t pagetable, uint64 va, int alloc)
 
 從以上程式中，您可以發現頁表為三級結構如下圖所示：
 
-![](../img/Figure3.2.png)
+![](./img/Figure3.2.png)
 
 其中每一級都用九位元去定址大小為 512 words 的分頁表。
 
