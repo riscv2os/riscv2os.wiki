@@ -1,4 +1,4 @@
-# xv6 作業系統閱讀筆記 (4) 使用者行程 -- 從 init 開始追蹤 fork+exec
+# xv6: 4. 使用者行程 -- 從 init 開始追蹤 fork+exec
 
 核心啟動進入 scheduler() 之後，就會選取行程來執行，而第一個被選取的行程，是 init 程式。
 

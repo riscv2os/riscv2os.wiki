@@ -1,4 +1,4 @@
-# xv6 作業系統閱讀筆記 (7) 平行與鎖 lock -- 多核心的控管
+# xv6: 7. 平行與鎖 lock -- 多核心的控管
 
 在多工系統中，為了避免同時存取某變數，會使用鎖 (lock) 來防止競爭情況。
 
@@ -233,7 +233,7 @@ Figure 8.2: Sample code for mutual exclusion. a0 contains the address of the loc
 
 一旦 acquire()/release() 這樣的函數建構完成後，我們就能在 xv6 核心中運用鎖定機制避免競爭情況，確保臨界區間的存取不會出問題了。
 
-## 節與
+## 結語
 
 現在已經到了我們這趟 xv6 之旅的最後一站。
 

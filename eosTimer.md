@@ -1,4 +1,4 @@
-# 04-TimerInterrupt -- RISC-V 的時間中斷
+# TimerInterrupt -- RISC-V 的時間中斷
 
 [os.c]:https://github.com/ccc-c/mini-riscv-os/blob/master/04-TimerInterrupt/os.c
 
