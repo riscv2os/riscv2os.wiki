@@ -2,6 +2,8 @@
 
 程式來源 -- https://blog.mky.moe/mit6828/10-lab10/
 
+2020 版 -- https://github.com/whileskies/xv6-labs-2020
+
 ## 執行結果
 
 ![](./netRun.png)
