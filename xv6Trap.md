@@ -1,5 +1,209 @@
 # xv6: 5. 中斷 Interrupt (Trap)
 
+## 重要觀念
+
+使用者行程，會在下列兩種情況將控制權交給作業系統
+
+1. 占用 CPU 太久，被強制時間中斷
+2. 進行系統呼叫時，控制權交還作業系統
+    * 這種情況會在作業系統完成系統呼叫後，喚醒使用者行程 (將行程狀態設為 ready 並放進去排程)
+
+所以當中斷發生時，由於 stvec 暫存器被設定為 kernelvec，所以會跳到 kernelvec 去執行
+
+kernel/trap.c
+
+```cpp
+// set up to take exceptions and traps while in the kernel.
+void
+trapinithart(void)
+{
+  w_stvec((uint64)kernelvec); // 設定核心的中斷函數為 kernelvec
+}
+```
+
+kernelvec 會呼叫 kerneltrap
+
+```s
+.globl kerneltrap
+.globl kernelvec
+.align 4
+kernelvec: // 中斷向量
+        // make room to save registers. # 分配堆疊以儲存暫存器
+        addi sp, sp, -256
+
+        // save the registers.
+        sd ra, 0(sp)
+        sd sp, 8(sp)
+        sd gp, 16(sp)
+        sd tp, 24(sp)
+        sd t0, 32(sp)
+        sd t1, 40(sp)
+        sd t2, 48(sp)
+        sd s0, 56(sp)
+        sd s1, 64(sp)
+        sd a0, 72(sp)
+        sd a1, 80(sp)
+        sd a2, 88(sp)
+        sd a3, 96(sp)
+        sd a4, 104(sp)
+        sd a5, 112(sp)
+        sd a6, 120(sp)
+        sd a7, 128(sp)
+        sd s2, 136(sp)
+        sd s3, 144(sp)
+        sd s4, 152(sp)
+        sd s5, 160(sp)
+        sd s6, 168(sp)
+        sd s7, 176(sp)
+        sd s8, 184(sp)
+        sd s9, 192(sp)
+        sd s10, 200(sp)
+        sd s11, 208(sp)
+        sd t3, 216(sp)
+        sd t4, 224(sp)
+        sd t5, 232(sp)
+        sd t6, 240(sp)
+
+	// call the C trap handler in trap.c # 呼叫 C 語言的 kerneltrap() 函數。
+        call kerneltrap
+
+        // restore registers. // 恢復暫存器
+        ld ra, 0(sp)
+        ld sp, 8(sp)
+        ld gp, 16(sp)
+        // not this, in case we moved CPUs: ld tp, 24(sp)
+        ld t0, 32(sp)
+        ld t1, 40(sp)
+        ld t2, 48(sp)
+        ld s0, 56(sp)
+        ld s1, 64(sp)
+        ld a0, 72(sp)
+        ld a1, 80(sp)
+        ld a2, 88(sp)
+        ld a3, 96(sp)
+        ld a4, 104(sp)
+        ld a5, 112(sp)
+        ld a6, 120(sp)
+        ld a7, 128(sp)
+        ld s2, 136(sp)
+        ld s3, 144(sp)
+        ld s4, 152(sp)
+        ld s5, 160(sp)
+        ld s6, 168(sp)
+        ld s7, 176(sp)
+        ld s8, 184(sp)
+        ld s9, 192(sp)
+        ld s10, 200(sp)
+        ld s11, 208(sp)
+        ld t3, 216(sp)
+        ld t4, 224(sp)
+        ld t5, 232(sp)
+        ld t6, 240(sp)
+
+        addi sp, sp, 256 # 恢復堆疊指標
+
+        // return to whatever we were doing in the kernel.
+        sret
+```
+
+kerneltrap 會呼叫 devintr() 做出對應處理
+
+kernel/trap.c
+
+```cpp
+// interrupts and exceptions from kernel code go here via kernelvec,
+// on whatever the current kernel stack is.
+void 
+kerneltrap()
+{
+  int which_dev = 0;
+  uint64 sepc = r_sepc();
+  uint64 sstatus = r_sstatus();
+  uint64 scause = r_scause();
+  
+  if((sstatus & SSTATUS_SPP) == 0)
+    panic("kerneltrap: not from supervisor mode");
+  if(intr_get() != 0)
+    panic("kerneltrap: interrupts enabled");
+
+  if((which_dev = devintr()) == 0){ // 1. 裝置中斷
+    printf("scause %p\n", scause);
+    printf("sepc=%p stval=%p\n", r_sepc(), r_stval());
+    panic("kerneltrap");
+  }
+
+  // give up the CPU if this is a timer interrupt.
+  if(which_dev == 2 && myproc() != 0 && myproc()->state == RUNNING)  // 2. 時間中斷，禮讓給別人
+    yield(); // 註：時間中斷對 user mode 與 kernel mode 都是有效的，都必須禮讓給別人。
+
+  // the yield() may have caused some traps to occur,
+  // so restore trap registers for use by kernelvec.S's sepc instruction.
+  w_sepc(sepc);
+  w_sstatus(sstatus);
+}
+```
+
+devintr() 是真正處理中斷的地方
+
+kernel/trap.c
+
+```cpp
+// check if it's an external interrupt or software interrupt,
+// and handle it.
+// returns 2 if timer interrupt,
+// 1 if other device,
+// 0 if not recognized.
+int
+devintr() // 裝置中斷
+{
+  uint64 scause = r_scause();
+
+  if((scause & 0x8000000000000000L) &&
+     (scause & 0xff) == 9){ // 1. 硬體外部中斷
+    // this is a supervisor external interrupt, via PLIC.
+
+    // irq indicates which device interrupted.
+    int irq = plic_claim();
+
+    if(irq == UART0_IRQ){ // UART 中斷
+      uartintr();
+    } else if(irq == VIRTIO0_IRQ){ // 磁碟中斷
+      virtio_disk_intr();
+    } else if(irq){
+      printf("unexpected interrupt irq=%d\n", irq);
+    }
+
+    // the PLIC allows each device to raise at most one
+    // interrupt at a time; tell the PLIC the device is
+    // now allowed to interrupt again.
+    if(irq)
+      plic_complete(irq); // 可以允許再次中斷了。
+
+    return 1;
+  } else if(scause == 0x8000000000000001L){ // 2. 時間中斷
+    // software interrupt from a machine-mode timer interrupt,
+    // forwarded by timervec in kernelvec.S.
+
+    if(cpuid() == 0){
+      clockintr();
+    }
+    
+    // acknowledge the software interrupt by clearing
+    // the SSIP bit in sip.
+    w_sip(r_sip() & ~2); // 註：sip 是 software interrupt-pending
+
+    return 2;
+  } else {
+    return 0;
+  }
+}
+```
+
+1. 裝置中斷: 呼叫對應的裝置中斷函數 (uartintr/virtio_disk_intr)
+2. 時間中斷：呼叫 clockintr() 處理時間中斷，然後再返回上一層的 kerneltrap() 時透過 yield() 禮讓給下一個行程
+
+這是 xv6 中斷機制的一些關鍵點，以下讓我們從 kernel 主程式 main.c 開始進行導覽！
+
 ## main.c
 
 在 xv6 這類的多工 (多行程) 系統中，中斷是《打斷又串起》所有行程執行順序的關鍵。
