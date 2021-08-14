@@ -12,6 +12,8 @@ Jochen Liedtke 在 1988 年創建了 L3 ，L3 有一個很高效的行程間通�
 
 在 L3 當中，一次系統呼叫的時間比 Unix 所花費的一半還少，但是 MACH 的一次系統呼叫花費時間卻是 UNIX 的五倍。
 
+## L4 作業系統家族
+
 即便效率已經很好了，但是 Jochen Liedtke 還是不夠滿意，因為他知道 L3 所承襲的 MACH 機制還有很多無效率之處，為了榨乾每一滴效能，他重新設計出了 L4 作業系統，除了引入更高效的設計之外，整個核心全部使用 x86 組合語言打造。
 
 後來 Jochen Liedtke 到了 Karlsruhe 大學繼續主持 L4 的開發，所以新版本稱為 L4Ka:Pistachio，並且引入了 C++，還讓 L4Ka 可以在 ARM/x86 兩種平台上執行。L4ka 釋出後，原本組合語言版的 L4 就很少再繼續被使用維護了。
@@ -26,7 +28,15 @@ L4/Fiasco 後來演化為 L4Ka::Pistachio，並且設計了一組跨平台的 AP
 
 澳洲的新南威爾斯大學 (University of New South Wales,UNSW) 也投入了 L4 的研究與改良，並且發現將驅動程式寫在使用者空間，效能幾乎和寫在核心一樣好。於是他們創造出一個 [稱為 Wombat 的作業系統]。Wombat 是一個架在 L4 之上的高度可移植作業系統，可以支援 x86, ARM, MIPS 等處理器。後來這組人換工作到了澳洲的 NICTA (National ICT Australia) 研究中心，並且創建出 NICTA::L4-embedded 專案，這個專案後來被用在高通 (Qualcomm) 的 Mobile Station Modem 晶片組上，成為了商業產品的一部分。
 
-領導 NICTA::L4-embedded/ERTOS 專案的 Gernot Heiser 教授，後來創立了 Open Kernel Labs (OK Labs) 這家公司，並且以 OKL4 的品牌進行商業化，並將其用在 Nokia 的 Symbian 與 Google 的 Android 作業系統上。 
+領導 NICTA::L4-embedded/ERTOS 專案的 Gernot Heiser 教授，後來創立了 Open Kernel Labs (OK Labs) 這家公司，並且以 OKL4 的品牌進行商業化，並將其用在 Nokia 的 Symbian 與 Google 的 Android 作業系統上，光 2012 年就出貨超過 15 億份。
+
+蘋果 A 系列的處理器，包含了一個稱為 Secure Enclave 的協同處理器，就是跑在這個 L4 系統上的。
+
+## seL4
+
+2006 年 NICTA 發展出第三代微核心的 seL4 作業系統，目標是成為安全可靠，經過正規驗證 (formal proof) 的系統。 2009 年 seL4 通過了 formal proof 程序，確認 seL4 核心與規格相符，該驗證規則是用 Haskell 撰寫的一組測試程式。於是 seL4 成為全世界第一個被驗證的通用作業系統。
+
+In 2006, the NICTA group commenced a from-scratch design of a third-generation microkernel, named seL4, with the aim of providing a basis for highly secure and reliable systems, suitable for satisfying security requirements such as those of Common Criteria and beyond. From the beginning, development aimed for formal verification of the kernel. To ease meeting the sometimes conflicting requirements of performance and verification, the team used a middle-out software process starting from an executable specification written in Haskell.[16] seL4 uses capability-based security access control to enable formal reasoning about object accessibility.
 
 * seL4 嵌入式作業系統 -- https://sel4.systems/
     * 支援 RISC-V -- https://github.com/seL4/seL4/tree/master/src/arch/riscv
