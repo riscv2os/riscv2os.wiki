@@ -12,11 +12,21 @@ Jochen Liedtke 在 1988 年創建了 L3 ，L3 有一個很高效的行程間通�
 
 在 L3 當中，一次系統呼叫的時間比 Unix 所花費的一半還少，但是 MACH 的一次系統呼叫花費時間卻是 UNIX 的五倍。
 
-即便效率已經很好了，但是 Jochen Liedtke 還是不夠滿意，因為他知道 L3 所承襲的 MACH 機制還有很多無效率之處，為了榨乾每一滴效能，他重新設計出了 L4 作業系統，除了引入更高效的設計之外，整個核心全部使用組合語言打造。
+即便效率已經很好了，但是 Jochen Liedtke 還是不夠滿意，因為他知道 L3 所承襲的 MACH 機制還有很多無效率之處，為了榨乾每一滴效能，他重新設計出了 L4 作業系統，除了引入更高效的設計之外，整個核心全部使用 x86 組合語言打造。
 
-後來 University of Karlsruhe,
+後來 Jochen Liedtke 到了 Karlsruhe 大學繼續主持 L4 的開發，所以新版本稱為 L4Ka:Pistachio，並且引入了 C++，還讓 L4Ka 可以在 ARM/x86 兩種平台上執行。L4ka 釋出後，原本組合語言版的 L4 就很少再繼續被使用維護了。
 
+Jochen Liedtke 在 2001 年去世了，得年 48，但欣慰的是 L4 已經吸引了其他研究者的投入，德國 TU Dresden 技術大學的 TUD:OS 小組，開發出了 L4/Fiasco 版本，讓整個作業系統幾乎隨時都可以被中斷，並且達到極短的中斷延遲，成為真正的《即時作業系統》 (Real Time Operating System)。
 
+L4/Fiasco 被用在 DROPS (The Dresden Real-Time Operating System Project) 當中，但可惜後來沒有繼續使用《隨時可中斷》的特性，因為這樣的程式很難寫。
+
+L4/Fiasco 後來演化為 L4Ka::Pistachio，並且設計了一組跨平台的 API，
+
+[稱為 Wombat 的作業系統]:https://en.wikipedia.org/wiki/Wombat_(operating_system)
+
+澳洲的新南威爾斯大學 (University of New South Wales,UNSW) 也投入了 L4 的研究與改良，並且發現將驅動程式寫在使用者空間，效能幾乎和寫在核心一樣好。於是他們創造出一個 [稱為 Wombat 的作業系統]。Wombat 是一個架在 L4 之上的高度可移植作業系統，可以支援 x86, ARM, MIPS 等處理器。後來這組人換工作到了澳洲的 NICTA (National ICT Australia) 研究中心，並且創建出 NICTA::L4-embedded 專案，這個專案後來被用在高通 (Qualcomm) 的 Mobile Station Modem 晶片組上，成為了商業產品的一部分。
+
+領導 NICTA::L4-embedded/ERTOS 專案的 Gernot Heiser 教授，後來創立了 Open Kernel Labs (OK Labs) 這家公司，並且以 OKL4 的品牌進行商業化，並將其用在 Nokia 的 Symbian 與 Google 的 Android 作業系統上。 
 
 * seL4 嵌入式作業系統 -- https://sel4.systems/
     * 支援 RISC-V -- https://github.com/seL4/seL4/tree/master/src/arch/riscv
