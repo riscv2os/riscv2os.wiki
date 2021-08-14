@@ -46,6 +46,8 @@ L4/Fiasco 後來演化為 L4Ka::Pistachio，並且設計了一組跨平台的 AP
     * 白皮書 -- https://sel4.systems/About/seL4-whitepaper.pdf
     * https://docs.sel4.systems/projects/sel4test/
 
+seL4 目前支援三個平台，包含 x86/ARM/RISC-V ，而且 [RISC-V 版本也已經被驗證通過了](https://riscv.org/blog/2020/06/sel4-is-verified-on-risc-v/) 。
+
 ## 結語
 
 除了 seL4 之外，還有其他人也繼續研究並發展 L4 的相關作業系統，以下是幾個範例：
