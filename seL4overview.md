@@ -1,4 +1,4 @@
-# 更多資源
+# seL4 嵌入式作業系統
 
 * seL4 嵌入式作業系統 -- https://sel4.systems/
     * 支援 RISC-V -- https://github.com/seL4/seL4/tree/master/src/arch/riscv
