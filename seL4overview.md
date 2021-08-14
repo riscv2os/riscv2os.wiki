@@ -36,11 +36,23 @@ L4/Fiasco 後來演化為 L4Ka::Pistachio，並且設計了一組跨平台的 AP
 
 2006 年 NICTA 發展出第三代微核心的 seL4 作業系統，目標是成為安全可靠，經過正規驗證 (formal proof) 的系統。 2009 年 seL4 通過了 formal proof 程序，確認 seL4 核心與規格相符，該驗證規則是用 Haskell 撰寫的一組測試程式。於是 seL4 成為全世界第一個被驗證的通用作業系統。
 
-In 2006, the NICTA group commenced a from-scratch design of a third-generation microkernel, named seL4, with the aim of providing a basis for highly secure and reliable systems, suitable for satisfying security requirements such as those of Common Criteria and beyond. From the beginning, development aimed for formal verification of the kernel. To ease meeting the sometimes conflicting requirements of performance and verification, the team used a middle-out software process starting from an executable specification written in Haskell.[16] seL4 uses capability-based security access control to enable formal reasoning about object accessibility.
+2014 年 NICTA 將 seL4 核心用 GPLv2 授權開放原始碼，大部分函式庫則是用 BSD 2-clause 授權，2020 年 seL4 在成立了基金會，並且納入了 Linux 基金會下以開放原始碼組織營運。
+
+以下是 seL4 的官網與相關資源，我們的電子書也將從這裡取材，請搭配原始碼一起閱讀。
 
 * seL4 嵌入式作業系統 -- https://sel4.systems/
     * 支援 RISC-V -- https://github.com/seL4/seL4/tree/master/src/arch/riscv
     * Tutorial -- https://docs.sel4.systems/Tutorials/
     * 白皮書 -- https://sel4.systems/About/seL4-whitepaper.pdf
     * https://docs.sel4.systems/projects/sel4test/
+
+## 結語
+
+除了 seL4 之外，還有其他人也繼續研究並發展 L4 的相關作業系統，以下是幾個範例：
+
+1. Osker, an OS written in Haskell
+2. CodeZero is an L4 microkernel for embedded systems with a focus on virtualization and implementation of native OS services. There is a GPL-licensed version, and a version that was relicensed by B Labs Ltd., acquired by Nvidia, as closed source and forked in 2010
+3. F9 microkernel, a BSD-licensed L4 implementation, is dedicated to ARM Cortex-M processors for deeply embedded devices with memory protection.
+4. The NOVA OS Virtualization Architecture is a research project with focus on constructing a secure and efficient virtualization environment with a small trusted computing base. NOVA consists of a microhypervisor, a user level hypervisor (virtual machine monitor), and an unprivileged componentised multi-server user environment running on it named NUL. NOVA runs on ARMv8-A and x86-based multi-core systems.
+5. WrmOS is a real-time operating system based on L4 microkernel. It has own implementations of kernel, standard libraries, and network stack, supporting ARM, SPARC, x86, and x86-64 architectures. There is the paravirtualized Linux kernel (w4linux) working on WrmOS.
 
