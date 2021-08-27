@@ -306,3 +306,9 @@ QEMU: Terminated
 ```
 
 這就是 RISC-V 嵌入式系統裏一個最簡單的 Hello 程式的基本樣貌了。
+
+補充： 
+
+1. qemu-system-riscv32, qemu-system-riscv64, 是模擬整個系統 (system) ，包含各種記憶體映射，適合用來寫《作業系統》時測試。
+2. qemu-riscv32, qemu-riscv64, 是模擬使用者模式的程式環境，包含底下的系統呼叫，適合用來寫《一般程式》時測試。
+
