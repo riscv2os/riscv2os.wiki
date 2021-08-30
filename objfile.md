@@ -7,5 +7,9 @@
 * https://github.com/littlekernel/lk/blob/master/app/loader/loader.c
 * https://github.com/msvisser/ELF-Loader/
     * https://github.com/msvisser/ELF-Loader/blob/master/elfloader.c
+* https://github.com/robgjansen/elf-loader/blob/master/x86_64/machine.c
+* https://github.com/matiashr/elfloader/blob/master/loader.c
+* https://github.com/gabriel-rusu/E.L.F-Executable-Loader/blob/master/src/loader/loader.c
+
 
 
