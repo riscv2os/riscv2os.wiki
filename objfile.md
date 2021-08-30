@@ -2,6 +2,8 @@
 
 ## ELF 解碼
 
+解碼+反組譯+虛擬機
+
 * https://github.com/riscv2os/riscv2os/tree/master/src
 
 ## loader 
