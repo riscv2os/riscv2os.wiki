@@ -33,6 +33,15 @@ C:\Program Files (x86)\CodeBlocks\MinGW\bin\make.exe
 
 對於 Linux/Mac 的讀者，通常是很熟練的程式人員，請您自行安裝好 FreedomStudio for Linux/Mac，然後設定好路徑，至於使用何種編輯器與開發環境，那就任君選擇了！
 
+以下是我的 Mac 之路徑設定檔，我將 FreedomStudio.app 放到了 /Applications/ 下
+
+```
+export DENO_INSTALL="/Users/mac020/.deno"
+export PATH="/Users/mac020/Desktop/ccc/riscv64-unknown-elf-toolchain/bin:/Users/mac020/Library/Python/3.7/bin;/Users/mac020/Desktop/ccc/llvm/bin:$DENO_INSTALL/bin:$HOME/.cargo/bin:/Applications/FreedomStudio.app/Contents/Eclipse/SiFive/riscv64-unknown-elf-toolchain-10.2.0-2020.12.8/bin:/Applications/FreedomStudio.app/Contents/Eclipse/SiFive/riscv-qemu-5.1.0-2020.08.1/bin:$PATH"
+
+```
+
+
 ## RISC-V 上 gcc 工具鏈的使用
 
 RISC-V 的 C 語言編譯器是修改過的 gcc，64 位元版的 RISC-V gcc 稱為 riscv64-unknown-elf-gcc ，我們可以用 where 指令找出其位置：
