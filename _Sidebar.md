@@ -12,7 +12,7 @@
 1. [目的檔](objfile)
 2. [編譯器](compiler)
 3. [開發板](board)
-4. [作業系統理論](os_theory)
+4. [作業系統理論](theory_os)
 
 
 
