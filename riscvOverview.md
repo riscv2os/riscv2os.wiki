@@ -180,7 +180,9 @@ RISC-V 處理器是開放原始碼的精簡指令集架構，以下是其規格�
 
 ## 參考文獻
 
+
 * [The RISC-V Instruction Set Manual Volume I: Unprivileged ISA](https://github.com/riscv/riscv-isa-manual/releases/download/Ratified-IMAFDQC/riscv-spec-20191213.pdf), Document Version 20191213, Editors: Andrew Waterman, Krste Asanovic, SiFive Inc.
 * [RISC-V 手册: 一本开源指令集的指南](http://riscvbook.com/chinese/RISC-V-Reader-Chinese-v2p1.pdf), DAVID PATTERSON, ANDREW WATERMAN. (翻译：勾凌睿、黄成、刘志刚, 校阅：包云岗)
 * [The RISC-V Instruction Set Manual Volume II: Privileged Architecture](https://github.com/riscv/riscv-isa-manual/releases/download/Ratified-IMFDQC-and-Priv-v1.11/riscv-privileged-20190608.pdf), Editors: Andrew Waterman, Krste Asanovic, SiFive Inc.
-
+* [Great Ideas in Computer Architecture (Machine Structures)
+CS 61C at UC Berkeley with Nicholas Weaver, John Wawrzynek - Fall 202](https://cs61c.org/fa21/)
