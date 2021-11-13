@@ -57,7 +57,7 @@ struct virtq_used {
 
 kernel/virtio_disk.c
 
-```
+```cpp
 static struct disk {
   // the virtio driver and device mostly communicate through a set of
   // structures in RAM. pages[] allocates that memory. pages[] is a
