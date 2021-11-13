@@ -4,6 +4,8 @@
 
 * [virtio详细介绍和1.1新功能](https://zhuanlan.zhihu.com/p/361918197)
 * [virtio: Towards a De-Facto Standard For Virtual I/O Devices (PDF)](https://ozlabs.org/~rusty/virtio-spec/virtio-paper.pdf), Rusty Russell, IBM OzLabs
+* [什麼是QEMU ? 什麼是KVM ? 什麼是QEMU-KVM?](https://hosomikai317.blogspot.com/2018/07/qemu-kvm-qemu-kvm.html)
+    * KVM實際是linux內核提供的虛擬化架構，可將內核直接充當hypervisor來使用。KVM本身不實現任何模擬，僅僅是暴露了一個/dev/kvm接口，這個接口可被宿主機用來主要負責vCPU的創建，虛擬內存的地址空間分配，vCPU寄存器的讀寫以及vCPU的運行。在QEMU-KVM中，KVM運行在內核空間，QEMU運行在用户空間，實際模擬創建、管理各種虛擬硬件，KVM加上QEMU後就是完整意義上的服務器虛擬化。QEMU-KVM具有兩大作用 1. 提供對cpu，內存（KVM負責），IO設備（QEMU負責）的虛擬 2. 對各種虛擬設備的創建，調用進行管理（QEMU負責）
 
 ## 簡介
 
@@ -11,6 +13,8 @@
 
 driver 和 device 是生產者/消費者模式， driver 生產資料，寫入記憶體，device 消費資料，從記憶體中讀取。
 
+1. Doorbell: xv6 driver 寫入特定記憶體，要求 qemu device 讀取資料區塊
+2. 中斷: qemu device 讀完後發中斷給 xv6，讓 xv6 來取回 (消費) 資料。 
 
 
 
