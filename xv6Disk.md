@@ -137,6 +137,8 @@ The driver MUST follow this sequence to initialize a device:
 If any of these steps go irrecoverably wrong, the driver SHOULD set the FAILED status bit to indicate that it has given up on the device (it can reset the device later to restart if desired). The driver MUST NOT continue initialization in that case.
 
 The driver MUST NOT send any buffer available notifications to the device before setting DRIVER_OK.
+
+
 ----
 
 xv6 中的 virtio 記憶體區域配置在 1001000 開始的位址：
