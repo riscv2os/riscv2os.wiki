@@ -16,9 +16,9 @@ driver 和 device 是生產者/消費者模式， driver 生產資料，寫入�
 1. Doorbell: xv6 driver 寫入特定記憶體，要求 qemu device 讀取資料區塊
 2. 中斷: qemu device 讀完後發中斷給 xv6，讓 xv6 來取回 (消費) 資料。 
 
-在生產者/消費者模式中，需要一個環狀佇列 (Circular Queue)，在 virtio 裡稱為 virtqueue 或 vring，其資料結構如下：
+在生產者/消費者模式中，需要一個環狀佇列 (Circular Queue)，在 virtio 裡稱為 virt_queue ，其相關資料結構如下：
 
-virtio.h
+kernel/virtio.h
 
 ```cpp
 
@@ -55,12 +55,7 @@ struct virtq_used {
 
 ```
 
-## 運作方式
-
-1. 初始化： xv6 分配 vring，告訴 qemu vring 的位址。
-2. 交互： Virtio 的三種交互模式，分別是 PCI (主機)，MMIO (嵌入式) 與 Channel I/O (很少見)，以下以 xv6 的 virtio 為例
-
-virtio_disk.c
+kernel/virtio_disk.c
 
 ```
 static struct disk {
@@ -116,3 +111,120 @@ static struct disk {
   
 } __attribute__ ((aligned (PGSIZE))) disk;
 ```
+
+## 運作方式
+
+1. 初始化： xv6 分配 virt queue，並告訴 qemu virt queue 的位址。
+2. 交互： Virtio 的三種交互模式，分別是 PCI (主機)，MMIO (嵌入式) 與 Channel I/O (很少見)，以下是 xv6 的 virtio 相關程式碼，採用 MMIO 的交互模式。
+
+初始化步驟，請參考 
+
+> 3.1 Device Initialization
+> 3.1.1 Driver Requirements: Device Initialization
+> The driver MUST follow this sequence to initialize a device:
+> 
+> Reset the device.
+> Set the ACKNOWLEDGE status bit: the guest OS has noticed the device.
+> Set the DRIVER status bit: the guest OS knows how to drive the device.
+> Read device feature bits, and write the subset of feature bits understood by the OS and driver to the device. During this step the driver MAY read (but MUST NOT write) the device-specific configuration fields to check that it can support the device before accepting it.
+> Set the FEATURES_OK status bit. The driver MUST NOT accept new feature bits after this step.
+> Re-read device status to ensure the FEATURES_OK bit is still set: otherwise, the device does not support our subset of features and the device is unusable.
+> Perform device-specific setup, including discovery of virtqueues for the device, optional per-bus setup, reading and possibly writing the device’s virtio configuration space, and population of virtqueues.
+> Set the DRIVER_OK status bit. At this point the device is “live”.
+> If any of these steps go irrecoverably wrong, the driver SHOULD set the FAILED status bit to indicate that it has given up on the device (it can reset the device later to restart if desired). The driver MUST NOT continue initialization in that case.
+> The driver MUST NOT send any buffer available notifications to the device before setting DRIVER_OK.
+
+kernel/memlayout.h
+
+```
+// 00001000 -- boot ROM, provided by qemu // 啟動的 ROM 區塊
+// 02000000 -- CLINT // 局部中斷 Core Local Interruptor
+// 0C000000 -- PLIC // 外部中斷 Platform-Level Interrupt Controller
+// 10000000 -- uart0 // UART: 反映在宿主機的 Console 上，代表終端機
+// 10001000 -- virtio disk // 磁碟 virtio 區域
+// 80000000 -- boot ROM jumps here in machine mode // 啟動後會跳到這裡
+//             -kernel loads the kernel here
+// unused RAM after 80000000.
+```
+
+kernel/virtio_disk.c
+
+```cpp
+
+// the address of virtio mmio register r.
+#define R(r) ((volatile uint32 *)(VIRTIO0 + (r)))
+
+void
+virtio_disk_init(void) // 初始化本模組
+{
+  uint32 status = 0;
+
+  initlock(&disk.vdisk_lock, "virtio_disk");
+
+  if(*R(VIRTIO_MMIO_MAGIC_VALUE) != 0x74726976 ||
+     *R(VIRTIO_MMIO_VERSION) != 1 ||
+     *R(VIRTIO_MMIO_DEVICE_ID) != 2 ||
+     *R(VIRTIO_MMIO_VENDOR_ID) != 0x554d4551){
+    panic("could not find virtio disk");
+  }
+  
+  status |= VIRTIO_CONFIG_S_ACKNOWLEDGE;
+  *R(VIRTIO_MMIO_STATUS) = status;
+
+  status |= VIRTIO_CONFIG_S_DRIVER;
+  *R(VIRTIO_MMIO_STATUS) = status;
+
+  // negotiate features
+  uint64 features = *R(VIRTIO_MMIO_DEVICE_FEATURES);
+  features &= ~(1 << VIRTIO_BLK_F_RO);
+  features &= ~(1 << VIRTIO_BLK_F_SCSI);
+  features &= ~(1 << VIRTIO_BLK_F_CONFIG_WCE);
+  features &= ~(1 << VIRTIO_BLK_F_MQ);
+  features &= ~(1 << VIRTIO_F_ANY_LAYOUT);
+  features &= ~(1 << VIRTIO_RING_F_EVENT_IDX);
+  features &= ~(1 << VIRTIO_RING_F_INDIRECT_DESC);
+  *R(VIRTIO_MMIO_DRIVER_FEATURES) = features;
+
+  // tell device that feature negotiation is complete.
+  status |= VIRTIO_CONFIG_S_FEATURES_OK;
+  *R(VIRTIO_MMIO_STATUS) = status;
+
+  // tell device we're completely ready.
+  status |= VIRTIO_CONFIG_S_DRIVER_OK;
+  *R(VIRTIO_MMIO_STATUS) = status;
+
+  *R(VIRTIO_MMIO_GUEST_PAGE_SIZE) = PGSIZE;
+
+  // initialize queue 0.
+  *R(VIRTIO_MMIO_QUEUE_SEL) = 0;
+  uint32 max = *R(VIRTIO_MMIO_QUEUE_NUM_MAX);
+  if(max == 0)
+    panic("virtio disk has no queue 0");
+  if(max < NUM)
+    panic("virtio disk max queue too short");
+  *R(VIRTIO_MMIO_QUEUE_NUM) = NUM;
+  memset(disk.pages, 0, sizeof(disk.pages));
+  *R(VIRTIO_MMIO_QUEUE_PFN) = ((uint64)disk.pages) >> PGSHIFT;
+
+  // desc = pages -- num * virtq_desc
+  // avail = pages + 0x40 -- 2 * uint16, then num * uint16
+  // used = pages + 4096 -- 2 * uint16, then num * vRingUsedElem
+
+  disk.desc = (struct virtq_desc *) disk.pages;
+  disk.avail = (struct virtq_avail *)(disk.pages + NUM*sizeof(struct virtq_desc));
+  disk.used = (struct virtq_used *) (disk.pages + PGSIZE);
+
+  // all NUM descriptors start out unused.
+  for(int i = 0; i < NUM; i++)
+    disk.free[i] = 1;
+
+  // plic.c and trap.c arrange for interrupts from VIRTIO0_IRQ.
+}
+```
+
+其中 disk.desc, avail, used 的 alignment 規定如下圖：
+
+![](./img/virtio_layout.png)
+
+
+
