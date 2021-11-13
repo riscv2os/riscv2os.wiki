@@ -1,5 +1,12 @@
 # xv6: 5. 中斷 Interrupt (Trap)
 
+RISC-V 通常有兩種中斷控制器，局部中斷 CLINT (Core Local Interruptor) 和外部中斷 PLIC (Platform-Level Interrupt Controller)。
+
+CLINT 包含軟體中斷 (Software Interrupt) 和時間中斷 (Timer Interrupt)，發生後會立刻執行。
+
+PLIC 則是外部設備的中斷，像是磁碟，鍵盤，網路的中斷，必須經過仲裁決定哪個中斷優先處理。
+
+
 ## 重要觀念
 
 使用者行程，會在下列兩種情況將控制權交給作業系統
