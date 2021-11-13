@@ -8,4 +8,4 @@
 5. [xv6: 中斷 Interrupt (Trap)](xv6Trap)
 6. [xv6: 記憶體管理單元 mmu -- 分頁表的使用](xv6Mmu)
 7. [xv6: 平行與鎖 lock -- 多核心的控管](xv6Lock)
-8. [xv6: 磁碟驅動與 virtio](xv6Disk)
+8. [xv6: 磁碟驅動與 virtio 交互協議](xv6Disk)
