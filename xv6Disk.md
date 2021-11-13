@@ -117,7 +117,7 @@ static struct disk {
 1. 初始化： xv6 分配 virt queue，並告訴 qemu virt queue 的位址。
 2. 交互： Virtio 的三種交互模式，分別是 PCI (主機)，MMIO (嵌入式) 與 Channel I/O (很少見)，以下是 xv6 的 virtio 相關程式碼，採用 MMIO 的交互模式。
 
-初始化步驟，請參考 
+初始化步驟，請參考 [Virtual I/O Device (VIRTIO) Version 1.1 -- Section 3.1 Device Initialization](https://docs.oasis-open.org/virtio/virtio/v1.1/csprd01/virtio-v1.1-csprd01.html#x1-920001)
 
 3.1 Device Initialization
 3.1.1 Driver Requirements: Device Initialization
