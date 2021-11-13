@@ -16,6 +16,43 @@ driver 和 device 是生產者/消費者模式， driver 生產資料，寫入�
 1. Doorbell: xv6 driver 寫入特定記憶體，要求 qemu device 讀取資料區塊
 2. 中斷: qemu device 讀完後發中斷給 xv6，讓 xv6 來取回 (消費) 資料。 
 
+在生產者/消費者模式中，需要一個環狀佇列 (Circular Queue)，在 virtio 裡稱為 virtqueue 或 vring，其資料結構如下：
 
+```cpp
+/* Virtio ring descriptors: 16 bytes.  These can chain together via "next". */
+struct vring_desc {
+    /* Address (guest-physical). */
+    __virtio64 addr;
+    /* Length. */
+    __virtio32 len;
+    /* The flags as indicated above. */
+    __virtio16 flags;
+    /* We chain unused descriptors via this, too */
+    __virtio16 next;
+};
+ 
+struct vring_avail {
+    __virtio16 flags;
+    __virtio16 idx;
+    __virtio16 ring[];
+};
+ 
+/* uint32_t is used here for ids for padding reasons. */
+struct vring_used_elem {
+    /* Index of start of used descriptor chain. */
+    __virtio32 id;
+    /* Total length of the descriptor chain which was used (written to) */
+    __virtio32 len;
+};
+ 
+typedef struct vring_used_elem __attribute__((aligned(VRING_USED_ALIGN_SIZE)))
+    vring_used_elem_t;
+ 
+struct vring_used {
+    __virtio16 flags;
+    __virtio16 idx;
+    vring_used_elem_t ring[];
+};
+```
 
 
