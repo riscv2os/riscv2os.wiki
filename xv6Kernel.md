@@ -1,4 +1,4 @@
-# xv6: 3. 核心 kernel -- 從 entry.S 開始追蹤
+# xv6: 核心 kernel -- 從 entry.S 開始追蹤
 
 ## 核心啟動
 
