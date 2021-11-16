@@ -1,4 +1,4 @@
-# xv6: 5. 中斷 Interrupt (Trap)
+# xv6: 中斷 Interrupt (Trap)
 
 RISC-V 通常有兩種中斷控制器，局部中斷 CLINT (Core Local Interruptor) 和外部中斷 PLIC (Platform-Level Interrupt Controller)。
 
