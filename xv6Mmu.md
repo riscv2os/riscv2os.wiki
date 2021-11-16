@@ -536,7 +536,7 @@ exec(char *path, char **argv)
 }
 ```
 
-最後，每個行程都需要的堆疊段，則是在 `uvmalloc(pagetable, sz, sz + 2*PGSIZE))` 這個指令分配的。
+最後，每個行程都需要的堆疊段，則是在 `uvmalloc(pagetable, sz, sz + 2*PGSIZE)` 這個指令分配的。
 
 上面程式中的 proc_pagetable() 呼叫，定義在 proc.c 裏
 
@@ -625,9 +625,3 @@ kernel/memlayout.h
 ## 結語
 
 透過以上的追蹤，我們大致理解了 xv6 的分頁表之建構過程，包含核心頁表與使用者頁表等等。
-
-理解了分頁表之後，大概就到了我們這趟 xv6 之旅的最後一站。
-
-希望透過這一系列的 xv6 原始碼閱讀筆記，可以幫助大家理解作業系統是如何設計出來的。
-
-畢竟，基於 RISC-V 處理器，核心只有八千行的 xv6，是我門研究作業系統的良好標的，讓我們可以站在 Ken Thompson, Dennis Richie, 還有 xv6 創建者 Frans Kaashoek, Robert Morris, 與 Russ Cox 等人的肩膀上，看清楚作業系統這個重要領域的技術細節，這是單單閱讀作業系統教科書所難以學會的事情。
