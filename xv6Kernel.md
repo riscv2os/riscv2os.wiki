@@ -569,7 +569,7 @@ wakeup(void *chan)
 }
 ```
 
-，usertrap() 會透過 yield() 去呼叫 sched() 以交還控制權：
+而對於那個被中斷的行程而言，usertrap() 會呼叫 yield() 讓出控制權
 
 kernel/proc.c
 
@@ -584,6 +584,11 @@ yield(void)
   sched();
   release(&p->lock);
 }
+```
+
+yield() 會呼叫 sched() ，進而透過 swtch(&p->context, &mycpu()->context) 交還控制權給核心。
+
+```
 // Switch to scheduler.  Must hold only p->lock
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this
@@ -612,9 +617,9 @@ sched(void)
 }
 ```
 
+現在，我們已經說明完了《軟體、硬體，時間等三種中斷》的處理方式。
 
-
-當 usertrap() 完成之後，透過 usertrapret() 將控制權交回給使用者行程
+在 usertrap() 的最後一行，會透過 usertrapret() 將控制權交回給使用者行程 (程式碼如下)，這樣就能在該行程完成之後，恢復行程的執行了。
 
 kernel/trap.c
 
@@ -665,7 +670,7 @@ usertrapret(void)
 }
 ```
 
-第二種透過時間中斷強制取回的方式，則是在一進來的 start.c 裡就設定好的。
+必須注意的是，那些中斷的處理程式，都是在作業系統一開始時就設定好的，舉例而言，時間中斷強制取回的方式，是由以下程式中的 `w_mtvec((uint64)timervec)` 指令所設定的。(而且同時會設定時間片段的大小，一旦時間用盡就會引發中斷)
 
 kernel/start.c
 
@@ -704,7 +709,7 @@ timerinit()
 }
 ```
 
-當時間片段用盡，會觸發 timervec() 函數，
+當時間片段用盡時，會觸發 timervec() 函數，
 
 kernel/kernelvec.S
 
@@ -887,9 +892,11 @@ kerneltrap() 會根據是哪一種中斷分別處理。
 1. 如果是裝置中斷，那麼交給 devintr() 函數。
 2. 如果是時間中斷，則呼叫 yield() 強制交還控制權。
 
+kerneltrap() 和 usertrap() 稍有差異，因為 kerneltrap() 當中不需要處理軟體中斷 (系統呼叫) 的狀況。
+
 ## 結語
 
-所以，當核心準備好一切，進入排程系統 scheduler() 時，已經設定好了《裝置中斷與時間中斷》，因此以下的 scheduler() 函數才能正常的執行排程工作。
+當核心準備好一切，進入排程系統 scheduler() 時，已經設定好了《軟體中斷，裝置中斷與時間中斷》，因此以下的 scheduler() 函數才能正常的執行排程工作。
 
 kernel/proc.c
 
