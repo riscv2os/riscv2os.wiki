@@ -1,4 +1,4 @@
-# xv6: 2. 理解檔案系統結構 -- 從 cat.c 的 open() 指令開始追蹤
+# xv6: 理解檔案系統結構 -- 從 cat.c 的 open() 指令開始追蹤
 
 在前一篇中，我們透過 cat.c 的 `write(1, buf, n)` 指令追蹤了 xv6 的輸出原理，特別是 file.c:filewrite 是如何被檔案表 ftable 對應到 console 裝置而輸出到 uart 的那段程式流程。
 
