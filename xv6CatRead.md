@@ -4,6 +4,27 @@
 
 在這一篇中，我們繼續追蹤 cat.c 中的 open() 與 read() ，以便理解 xv6 當中那個基於 inode 所串起來的《檔案系統結構》。
 
+整體來看，xv6 的檔案系統有七個層次，如下表所示：
+
+
+```
+7. File Descriptor (file.c/FILE)       // ftable.file 是 struct file (FILE) 的陣列
+                                       // fd 就是其索引值
+
+6. Pathname (fs.c/namei+dirlookup)     // 透過 namei() 查找對應某路徑的 inode
+
+5. Directory (fs.h/struct dirent)      // 目錄以 dirent 形式存在 inode 中
+
+4. Inode (fs.c/struct inode/dinode)    // 一個檔案對應一個 inode
+
+3. Logging (log.c)                     // 日誌，防止寫到一半出現狀況。
+
+2. Buffer cache (bio.c)                // 區塊讀取函數 bread(dev, i)/bwrite(dev, i) 
+                                       // 有緩衝功能。
+
+1. Disk (virtio_disk.c)                // 透過 virtio 協定請求讀寫硬碟
+```
+
 ## cat.c
 
 首先在讓我們回顧一下 cat.c 的原始碼！
