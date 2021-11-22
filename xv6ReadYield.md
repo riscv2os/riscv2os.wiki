@@ -326,4 +326,50 @@ virtio_disk_rw(struct buf *b, int write) // 啟動 virtio 的磁碟寫入動作
 
 ```
 
+其中的兩個 sleep() 呼叫都有可能導致行程進入睡眠狀態。
+
+然後當 virtio 讀取完成之後，會引發外部中斷，進而呼叫 virtio_disk_intr()
+
+kernel/virtio_disk.c
+
+```cpp
+void
+virtio_disk_intr() // virtio_disk_rw() 請求讀寫，完成後 qemu 會發中斷給 xv6
+{
+  acquire(&disk.vdisk_lock);
+
+  // the device won't raise another interrupt until we tell it
+  // we've seen this interrupt, which the following line does.
+  // this may race with the device writing new entries to
+  // the "used" ring, in which case we may process the new
+  // completion entries in this interrupt, and have nothing to do
+  // in the next interrupt, which is harmless.
+  *R(VIRTIO_MMIO_INTERRUPT_ACK) = *R(VIRTIO_MMIO_INTERRUPT_STATUS) & 0x3;
+
+  __sync_synchronize();
+
+  // the device increments disk.used->idx when it
+  // adds an entry to the used ring.
+
+  while(disk.used_idx != disk.used->idx){
+    __sync_synchronize();
+    int id = disk.used->ring[disk.used_idx % NUM].id;
+
+    if(disk.info[id].status != 0)
+      panic("virtio_disk_intr status");
+
+    struct buf *b = disk.info[id].b;
+    b->disk = 0;   // disk is done with buf
+    wakeup(b); // 讀取完成，喚醒等待此磁碟事件的行程 (加入排程佇列)
+
+    disk.used_idx += 1;
+  }
+
+  release(&disk.vdisk_lock);
+}
+
+```
+
+virtio_disk_intr() 當中的 wakeup() 會喚醒那些正在等待該區塊讀入的行程，於是行程又醒來繼續進入排程系統。
+
 
