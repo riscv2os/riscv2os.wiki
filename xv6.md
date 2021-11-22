@@ -18,3 +18,5 @@
 ## 問題
 
 * [xv6: 當存取的分頁未載入時 (page fault) 時，會發生甚麼事？](xv6PageFault)
+* [xv6: 呼叫 read() 時，行程會中斷換別人嗎？](xv6ReadYield)
+
