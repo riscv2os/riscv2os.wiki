@@ -148,3 +148,182 @@ sys_read(void) // 例: read(fd, p, n) 會從檔案讀取 n 個 byte 放入 p 中
 }
 ```
 
+其中的 fileread() 會真正讀取檔案：
+
+```cpp
+// Read from file f.
+// addr is a user virtual address.
+int
+fileread(struct file *f, uint64 addr, int n) // 檔案讀取
+{
+  int r = 0;
+
+  if(f->readable == 0) // 若非可讀，離開
+    return -1;
+
+  if(f->type == FD_PIPE){ // 若是管道
+    r = piperead(f->pipe, addr, n); // 呼叫 piperead
+  } else if(f->type == FD_DEVICE){ // 若是裝置
+    if(f->major < 0 || f->major >= NDEV || !devsw[f->major].read)
+      return -1;
+    r = devsw[f->major].read(1, addr, n); // 呼叫裝置 read 函數
+  } else if(f->type == FD_INODE){ // 若是磁碟 inode
+    ilock(f->ip);
+    if((r = readi(f->ip, 1, addr, f->off, n)) > 0) // 呼叫 readi
+      f->off += r;
+    iunlock(f->ip);
+  } else {
+    panic("fileread");
+  }
+
+  return r;
+}
+```
+
+對於一般的檔案，會找到其 inode (f->ip) ，然後呼叫 fs.c 中的 readi() 讀進來：
+
+kernel/fs.c
+
+```cpp
+// Read data from inode.
+// Caller must hold ip->lock.
+// If user_dst==1, then dst is a user virtual address;
+// otherwise, dst is a kernel address.
+int
+readi(struct inode *ip, int user_dst, uint64 dst, uint off, uint n) // 從 inode 中讀取資料 (off 開始 n 個 bytes)
+{
+  uint tot, m;
+  struct buf *bp;
+
+  if(off > ip->size || off + n < off)
+    return 0;
+  if(off + n > ip->size)
+    n = ip->size - off;
+
+  for(tot=0; tot<n; tot+=m, off+=m, dst+=m){
+    bp = bread(ip->dev, bmap(ip, off/BSIZE));
+    m = min(n - tot, BSIZE - off%BSIZE);
+    if(either_copyout(user_dst, dst, bp->data + (off % BSIZE), m) == -1) {
+      brelse(bp);
+      tot = -1;
+      break;
+    }
+    brelse(bp);
+  }
+  return tot;
+}
+
+```
+
+其中的 bread() 會呼叫緩衝讀取的功能 (請注意可能會呼叫很多次，直到所有區塊都讀進來)
+
+kernel/bio.c
+
+```cpp
+// Return a locked buf with the contents of the indicated block.
+struct buf*
+bread(uint dev, uint blockno) // 讀取 blockno 對應的區塊
+{
+  struct buf *b;
+
+  b = bget(dev, blockno); // 取得該緩衝區塊
+  if(!b->valid) { // 若還沒有從磁碟載入
+    virtio_disk_rw(b, 0); // 則呼叫 virtio 模組從磁碟讀入該區塊
+    b->valid = 1;
+  }
+  return b;
+}
+```
+
+而 bread() 則會呼叫 virtio_disk_rw() 去啟動 virtio 的讀取功能：
+
+kernel/virtio_disk.c
+
+```cpp
+void
+virtio_disk_rw(struct buf *b, int write) // 啟動 virtio 的磁碟寫入動作
+{
+  uint64 sector = b->blockno * (BSIZE / 512);
+
+  acquire(&disk.vdisk_lock);
+
+  // the spec's Section 5.2 says that legacy block operations use
+  // three descriptors: one for type/reserved/sector, one for the
+  // data, one for a 1-byte status result.
+
+  // allocate the three descriptors. // 分配直到成功為止
+  int idx[3];
+  while(1){
+    if(alloc3_desc(idx) == 0) {
+      break;
+    }
+    sleep(&disk.free[0], &disk.vdisk_lock);
+  }
+
+  // format the three descriptors.
+  // qemu's virtio-blk.c reads them.
+  // 參考 -- https://github.com/qemu/qemu/blob/master/hw/block/virtio-blk.c
+
+  struct virtio_blk_req *buf0 = &disk.ops[idx[0]]; // 讀寫的區塊
+
+  if(write) // 根據 write 來設定為《寫入或讀取》
+    buf0->type = VIRTIO_BLK_T_OUT; // write the disk // 讀寫類型為寫入
+  else
+    buf0->type = VIRTIO_BLK_T_IN; // read the disk // 讀寫類型為讀取
+  buf0->reserved = 0;
+  buf0->sector = sector; // 讀寫的磁區號碼 (sector)
+
+  // 第 0 個描述子
+  disk.desc[idx[0]].addr = (uint64) buf0;
+  disk.desc[idx[0]].len = sizeof(struct virtio_blk_req);
+  disk.desc[idx[0]].flags = VRING_DESC_F_NEXT;
+  disk.desc[idx[0]].next = idx[1];
+
+  // 第 1 個描述子
+  disk.desc[idx[1]].addr = (uint64) b->data;
+  disk.desc[idx[1]].len = BSIZE;
+  if(write)
+    disk.desc[idx[1]].flags = 0; // device reads b->data
+  else
+    disk.desc[idx[1]].flags = VRING_DESC_F_WRITE; // device writes b->data
+  disk.desc[idx[1]].flags |= VRING_DESC_F_NEXT;
+  disk.desc[idx[1]].next = idx[2];
+
+  // 第 2 個描述子
+  disk.info[idx[0]].status = 0xff; // device writes 0 on success
+  disk.desc[idx[2]].addr = (uint64) &disk.info[idx[0]].status;
+  disk.desc[idx[2]].len = 1;
+  disk.desc[idx[2]].flags = VRING_DESC_F_WRITE; // device writes the status
+  disk.desc[idx[2]].next = 0;
+
+  // record struct buf for virtio_disk_intr().
+  b->disk = 1;
+  disk.info[idx[0]].b = b;
+
+  // tell the device the first index in our chain of descriptors.
+  disk.avail->ring[disk.avail->idx % NUM] = idx[0];
+
+  __sync_synchronize();
+
+  // tell the device another avail ring entry is available.
+  disk.avail->idx += 1; // not % NUM ...
+
+  __sync_synchronize();
+
+  *R(VIRTIO_MMIO_QUEUE_NOTIFY) = 0; // value is queue number
+
+  // Wait for virtio_disk_intr() to say request has finished.
+  while(b->disk == 1) { // b->disk=1 代表磁碟正在讀取到緩衝區 buf
+    sleep(b, &disk.vdisk_lock);
+  }
+
+  // 讀完了，釋放 idx[0]
+  disk.info[idx[0]].b = 0;
+  free_chain(idx[0]);
+
+  release(&disk.vdisk_lock);
+}
+
+```
+
+
