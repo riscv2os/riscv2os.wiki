@@ -69,7 +69,7 @@ kvminithart() // 啟動分頁機制
 }
 ```
 
-當 user process (使用者行程) 被中斷或進行系統呼叫時，會跳到 trampoline.S (彈跳床) 中的 uservec 程式，其中的 `csrw satp, t1` 指令會切換回核心分頁表，然後透過最後的 jr t0 指令跳到 usertrap 去執行，要從核心返回使用者行程時會執行 userret 程式，於是再度用 `csrw satp, a1` 切回使用者行程的分頁表。
+當 user process (使用者行程) 被中斷或進行系統呼叫時，會跳到 trampoline.S (彈跳床) 中的 uservec 程式，其中的 `csrw satp, t1` 指令會切換回核心分頁表，然後透過最後的 jr t0 指令跳到 usertrap 去執行，要從核心返回使用者行程時會執行 userret 程式 (然後會返回原本行程的停止點 usertrap() 最後一行的 usertrapret() 中) ，於是再度用 `csrw satp, a1` 切回使用者行程的分頁表。
 
 ```s
 	# 彈跳床 -- 在 user/kernel 間切換的程式 (進入 user/ 從 user 返回)
