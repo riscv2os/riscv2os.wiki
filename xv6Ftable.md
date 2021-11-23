@@ -40,7 +40,7 @@ struct file {
 
 kernel/file.c
 
-```
+```cpp
 struct {
   struct spinlock lock;
   struct file file[NFILE];
