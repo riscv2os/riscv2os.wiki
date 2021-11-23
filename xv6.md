@@ -8,7 +8,7 @@
 * [xv6: 中斷 -- Interrupt (Trap)](xv6Trap)
 * [xv6: 通訊 -- 平行與鎖 lock -- 多核心的控管](xv6Lock)
 * [xv6: 輸出入 -- 磁碟驅動與 virtio 交互協議](xv6Disk)
-* [xv6: 記憶體 -- 使用者行程的分頁表](xv6MmuUser)
+* [xv6: 記憶體 -- 分頁表與 MMU](xv6Mmu)
 
 ## 問題
 
