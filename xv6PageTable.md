@@ -216,4 +216,9 @@ userret:# 從使用者中斷返回
 
 ```
 
-trampoline
+所以在每次中斷從 user process 切回 kernel 時，會切換分頁表。
+
+從 kernel 返回 user process 時又會再切換一次分頁表。
+
+這樣的切換代價，應該比 thread 的 Context-Switch 代價大得多了！
+
