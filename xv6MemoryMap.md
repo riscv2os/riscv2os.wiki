@@ -16,6 +16,14 @@ kernel stack; while a process is in the kernel, its user stack still contains sa
 
 The kernel stack is separate (and protected from user code) so that the kernel can execute even if a process has wrecked its user stack.
 
+A process can make a system call by executing the RISC-V ecall instruction. This instruction raises the hardware privilege level and changes the program counter to a kernel-defined entry point. The code at the entry point switches to a kernel stack and executes the kernel instructions that
+implement the system call. When the system call completes, the kernel switches back to the user stack and returns to user space by calling the sret instruction, which lowers the hardware privilege level and resumes executing user instructions just after the system call instruction. A process’s
+thread can “block” in the kernel to wait for I/O, and resume where it left off when the I/O has finished.
+
+* p->state indicates whether the process is allocated, ready to run, running, waiting for I/O, or exiting.
+* p->pagetable holds the process’s page table, in the format that the RISC-V hardware expects.
+
+xv6 causes the paging hardware to use a process’s p->pagetable when executing that process in user space. A process’s page table also serves as the record of the addresses of the physical pages allocated to store the process’s memory.
 
 ## 3.2 Kernel address space
 
