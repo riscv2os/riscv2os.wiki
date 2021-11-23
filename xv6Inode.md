@@ -28,5 +28,5 @@ struct inode {
 
 ```
 
-其中的 addrs[NDIRECT+1] 是資料區塊的代號，前面 NDIRECT 個都是直接區塊 (儲存檔案內容)，而最後一個是間接區塊 (指向另一個 inode) 。
+其中的 addrs[i] 是資料區塊的代號，前面 NDIRECT 個都是直接區塊 (儲存檔案內容)，而最後一個是間接區塊 (指向另一個 inode) 。
 
