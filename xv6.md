@@ -16,6 +16,8 @@
 * [xv6: 呼叫 read() 時，行程會中斷換別人嗎？](xv6ReadYield)
 * [xv6: 系統呼叫時，是如何切入核心模式，又如何切回來的？](xv6SysTrap)
 * [xv6: 記憶體映射配置 (User & Kernel Space)](xv6MemoryMap)
+* [xv6: 行程控制區 Process Control Block (PCB) 如何被使用?](xv6ProcessControlBlock)
+
 
 <!--
 * [xv6: 記憶體 -- 記憶體分配與管理](xv6Memory)
