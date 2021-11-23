@@ -30,3 +30,16 @@ struct inode {
 
 其中的 addrs[i] 是資料區塊的代號，前面 NDIRECT 個都是直接區塊 (儲存檔案內容)，而最後一個是間接區塊 (指向另一個 inode) 。
 
+但以上的 inode 是記憶體中的結構，其中很多欄位不需要儲存在硬碟裏，另外有個 dinode 的結構，才是真正儲存在硬碟的樣子。
+
+```cpp
+// On-disk inode structure (硬碟中的 inode 結構)
+struct dinode {
+  short type;           // File type
+  short major;          // Major device number (T_DEVICE only)
+  short minor;          // Minor device number (T_DEVICE only)
+  short nlink;          // Number of links to inode in file system
+  uint size;            // Size of file (bytes)
+  uint addrs[NDIRECT+1];   // Data block addresses
+};
+```
