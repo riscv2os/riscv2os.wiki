@@ -18,6 +18,7 @@
 * [xv6: 當存取的分頁未載入時 (page fault) 時，會發生甚麼事？](xv6PageFault)
 * [xv6: 時間中斷時，會發生甚麼事？](xv6TimerInterrupt)
 * [xv6: 旋轉鎖如何實作？](xv6SpinLock)
+* [xv6: 如何設計才不會發生死結？](xv6DeadlockAvoid)
 
 ## 不重要
 
