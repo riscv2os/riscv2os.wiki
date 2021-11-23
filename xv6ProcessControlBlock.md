@@ -1,5 +1,7 @@
 # xv6: 行程控制區 Process Control Block (PCB) 如何被使用?
 
+行程控制區 Process Control Block (PCB)
+
 行程的資訊記錄在 proc.h 的 struct proc 當中，包含 context 內文與 pagetable 分頁表。
 
 kernel/proc.h
