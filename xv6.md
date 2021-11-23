@@ -19,6 +19,7 @@
 * [xv6: 時間中斷時，會發生甚麼事？](xv6TimerInterrupt)
 * [xv6: 旋轉鎖如何實作？](xv6SpinLock)
 * [xv6: 如何設計才不會發生死結？](xv6DeadlockAvoid)
+* [xv6: superblock 是甚麼？如何用來組織檔案系統？](xv6SuperBlock)
 * [xv6: inode 是甚麼？如何用來儲存檔案？](xv6Inode)
 
 ## 不重要
