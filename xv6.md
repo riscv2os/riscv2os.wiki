@@ -10,7 +10,7 @@
 * [xv6: 輸出入 -- 磁碟驅動與 virtio 交互協議](xv6Disk)
 * [xv6: 記憶體 -- 分頁表與 MMU](xv6Mmu)
 
-## 問題
+## 問答 (Q&A)
 
 * [xv6: 行程的資料結構](xv6ProcessControlBlock)
 * [xv6: 呼叫 read() 時，行程會中斷換別人嗎？](xv6ReadYield)
