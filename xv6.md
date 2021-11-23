@@ -21,6 +21,7 @@
 * [xv6: 如何設計才不會發生死結？](xv6DeadlockAvoid)
 * [xv6: superblock 是甚麼？如何用來組織檔案系統？](xv6SuperBlock)
 * [xv6: inode 是甚麼？如何用來儲存檔案？](xv6Inode)
+* [xv6: UNIX 是如何做到一切皆檔案的？](xv6Ftable)
 
 ## 不重要
 
