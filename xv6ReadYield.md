@@ -23,6 +23,13 @@ write:
 
 ecall 會引發軟體中斷，於是跳入 trap.c 的 usertrap 中：
 
+這在官方電子書的 2.5 Process overview 有提到：
+
+> A process can make a system call by executing the RISC-V ecall instruction. This instruction raises the hardware privilege level and changes the program counter to a kernel-defined entry point.
+> 
+> The code at the entry point switches to a kernel stack and executes the kernel instructions that implement the system call. When the system call completes, the kernel switches back to the user stack and returns to user space by calling the sret instruction, which lowers the hardware privilege
+level and resumes executing user instructions just after the system call instruction. A process’s thread can “block” in the kernel to wait for I/O, and resume where it left off when the I/O has finished.
+
 kernel/trap.c
 
 ```cpp
