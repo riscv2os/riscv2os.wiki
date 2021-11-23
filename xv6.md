@@ -17,6 +17,7 @@
 * [xv6: 彈跳床如何切換分頁表？](xv6Trampoline)
 * [xv6: 當存取的分頁未載入時 (page fault) 時，會發生甚麼事？](xv6PageFault)
 * [xv6: 時間中斷時，會發生甚麼事？](xv6TimerInterrupt)
+* [xv6: 旋轉鎖如何實作？](xv6SpinLock)
 
 ## 不重要
 
