@@ -10,13 +10,14 @@
 * [xv6: 輸出入 -- 磁碟驅動與 virtio 交互協議](xv6Disk)
 * [xv6: 記憶體 -- 記憶體管理單元 mmu -- 分頁表的使用](xv6Mmu)
 
-<!--
-* [xv6: 記憶體 -- 記憶體分配與管理](xv6Memory)
-* [xv6: 記憶體 -- 行程的記憶體管理](xv6ProcessMemory)
--->
-
 ## 問題
 
 * [xv6: 當存取的分頁未載入時 (page fault) 時，會發生甚麼事？](xv6PageFault)
 * [xv6: 呼叫 read() 時，行程會中斷換別人嗎？](xv6ReadYield)
+* [xv6: 系統呼叫時，是如何切入核心模式，又如何切回來的？](xv6SysTrap)
+
+<!--
+* [xv6: 記憶體 -- 記憶體分配與管理](xv6Memory)
+* [xv6: 記憶體 -- 行程的記憶體管理](xv6ProcessMemory)
+-->
 
