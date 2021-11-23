@@ -1,5 +1,9 @@
 # xv6: 當存取的分頁未載入時 (page fault) 時，會發生甚麼事？
 
+> 4.6 Page-fault exceptions
+> 
+> Xv6’s response to exceptions is quite boring: if an exception happens in user space, the kernel kills the faulting process. If an exception happens in the kernel, the kernel panics. Real operating systems often respond in much more interesting ways.
+
 在核心中，分頁表的設定如下：
 
 kernel/vm.c
