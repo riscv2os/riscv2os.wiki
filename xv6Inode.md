@@ -2,7 +2,7 @@
 
 inode 是 UNIX 中用來代表檔案的一種資料結構，如下圖所示：
 
-![](.img/Ext2-inode.gif)
+![](./img/Ext2-inode.gif)
 
 在 xv6 中，inode 宣告於 file.h 中
 
