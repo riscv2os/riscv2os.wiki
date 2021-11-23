@@ -216,7 +216,11 @@ userret:# 從使用者中斷返回
 
 ```
 
-所以在每次中斷從 user process 切回 kernel 時，會切換分頁表。
+必須注意的是， trampoline 在 kernel 和 user space 都被映射到同一個虛擬位址，所以切換時不用修改暫存器，這樣才能達到《無縫接軌》的效果。
+
+## 結論
+
+在每次中斷從 user process 切回 kernel 時，會切換分頁表。
 
 從 kernel 返回 user process 時又會再切換一次分頁表。
 
