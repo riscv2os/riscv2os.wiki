@@ -4,6 +4,8 @@ xv6 的檔案系統，第 1 個區塊是 superblock，紀載了整個檔案系�
 
 ![](./img/Figure8.2.png)
 
+kernel/fs.h
+
 ```cpp
 // On-disk file system format. // 磁碟中的檔案系統結構
 // Both the kernel and user programs use this header file.
