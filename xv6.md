@@ -12,6 +12,7 @@
 
 ## 問答 (Q&A)
 
+* [xv6: 行程 -- 四核心的處理器，會有多少個 kernel 在跑？](xv6Kernel4Core)
 * [xv6: 行程 -- 行程的資料結構](xv6ProcessControlBlock)
 * [xv6: 行程 -- 呼叫 read() 時，行程會中斷換別人嗎？](xv6ReadYield)
 * [xv6: 行程 -- 彈跳床如何切換分頁表？](xv6Trampoline)
@@ -22,7 +23,6 @@
 * [xv6: 檔案 -- superblock 是甚麼？如何用來組織檔案系統？](xv6SuperBlock)
 * [xv6: 檔案 -- inode 是甚麼？如何用來儲存檔案？](xv6Inode)
 * [xv6: 檔案 -- UNIX 是如何做到一切皆檔案的？](xv6Ftable)
-* [xv6: 行程 -- 四核心的處理器，會有多少個 kernel 在跑？](xv6Kernel4Core)
 
 ## 不重要
 
