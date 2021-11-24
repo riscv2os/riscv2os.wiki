@@ -67,6 +67,10 @@ kvminithart() // 啟動分頁機制
 }
 ```
 
-所以是四個核心同時都有執行 kernel，也有執行 user process 。
+所以是四個核心同時都有執行 kernel，也有執行 user process ，四個核心都有自己的 Scheduler() 。
+
+這樣看來， RISC-V 的每個核心不只有自己的《暫存器》，也有自己的 TLB 和 CSR 。
+
+
 
 
