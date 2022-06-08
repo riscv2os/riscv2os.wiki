@@ -12,21 +12,21 @@ kernel/entry.S
         # kernel.ld causes the following code to
         # be placed at 0x80000000.
 .section .text
-_entry:
+_entry: # 進入點被設定在 0x80000000
 	# set up a stack for C.
         # stack0 is declared in start.c,
         # with a 4096-byte stack per CPU.
         # sp = stack0 + (hartid * 4096)
-        la sp, stack0
-        li a0, 1024*4
-	csrr a1, mhartid
-        addi a1, a1, 1
-        mul a0, a0, a1
-        add sp, sp, a0
+        la sp, stack0    # 設定推疊
+        li a0, 1024*4    # 每個核心堆疊大小為 1024 bytes
+	csrr a1, mhartid # 取得核心代號 hartid
+        addi a1, a1, 1   # a1 = 核心代號+1
+        mul a0, a0, a1   # a0 = 4096*a1 
+        add sp, sp, a0   # sp = stack0 + (hartid*4096)
 	# jump to start() in start.c
-        call start
+        call start       # 呼叫 C 語言的 start 函數
 spin:
-        j spin
+        j spin           # 這裡不應該被執行，若有就卡住當機
 ```
 
 啟動時會準備好 C 語言所需要的堆疊，然後呼叫 call start，進入第一個 C 語言函數 start()
@@ -40,6 +40,7 @@ kernel/start.c
 #include "riscv.h"
 #include "defs.h"
 
+// C 語言啟動點：從 entry.S 啟動後，由 start.c 呼叫 main()
 void main();
 void timerinit();
 
@@ -54,37 +55,43 @@ extern void timervec();
 
 // entry.S jumps here in machine mode on stack0.
 void
-start()
+start() // 必須先設定處理器相關參數 (CSR 暫存器)
 {
   // set M Previous Privilege mode to Supervisor, for mret.
-  unsigned long x = r_mstatus();
+  unsigned long x = r_mstatus(); // 讓 mret 之後會進入 supervisor 模式
   x &= ~MSTATUS_MPP_MASK;
   x |= MSTATUS_MPP_S;
   w_mstatus(x);
 
   // set M Exception Program Counter to main, for mret.
-  // requires gcc -mcmodel=medany
-  w_mepc((uint64)main);
+  // requires gcc -mcmodel=medany 
+  //   medany/medlow 等選項之意義請參考 -- https://www.sifive.com/blog/all-aboard-part-4-risc-v-code-models
+  w_mepc((uint64)main); // mret 後會跳入 main
 
   // disable paging for now.
-  w_satp(0);
+  w_satp(0); // 暫時不用分頁機制
 
   // delegate all interrupts and exceptions to supervisor mode.
-  w_medeleg(0xffff);
-  w_mideleg(0xffff);
-  w_sie(r_sie() | SIE_SEIE | SIE_STIE | SIE_SSIE);
+  // 參考 -- https://www.five-embeddev.com/riscv-isa-manual/latest/machine.html#machine-trap-delegation-registers-medeleg-and-mideleg
+  w_medeleg(0xffff); // medeleg: machine exception delegation register 全設定為 1，由 S-mode 處理 exception
+  w_mideleg(0xffff); // mideleg: machine interrupt delegation register 全設定為 1，由 S-mode 處理 interrupt
+
+  // sie 參考 -- https://www.five-embeddev.com/riscv-isa-manual/latest/supervisor.html#supervisor-interrupt-registers-sip-and-sie
+  w_sie(r_sie() | SIE_SEIE | SIE_STIE | SIE_SSIE); // S-mode Interrupt-Enable
+  // SEIE: supervisor-level external interrupts
+  // STIE: supervisor-level timer interrupts
+  // SIE_SSIE: supervisor-level software interrupts
 
   // ask for clock interrupts.
-  timerinit();
+  timerinit(); // 設定並啟動時間中斷
 
   // keep each CPU's hartid in its tp register, for cpuid().
   int id = r_mhartid();
-  w_tp(id);
+  w_tp(id); // tp 是一般暫存器，速度較快，專門用來儲存 hartid，這樣不用讀取 CSR 的 hartid
 
   // switch to supervisor mode and jump to main().
   asm volatile("mret");
 }
-
 ```
 
 start() 除了設定時間中斷之外，會透過 `w_mepc((uint64)main)` 這行指令，設定機器模式的 mret 返回點，在最後在 `asm volatile("mret")` 這行指令執行時，進入 main() 函數。
