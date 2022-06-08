@@ -631,6 +631,58 @@ sched(void)
 }
 ```
 
+問題是， `&mycpu()->context` 到底是指誰？他正在做什麼事呢？
+
+答案就是 scheduler()
+
+```
+  scheduler(); // 進入排程系統 (無窮迴圈)
+```
+
+也就是
+
+kernel/proc.c
+
+```cpp
+// Per-CPU process scheduler. // 每個 CPU 都有自己的排程器
+// Each CPU calls scheduler() after setting itself up.
+// Scheduler never returns.  It loops, doing:
+//  - choose a process to run.
+//  - swtch to start running that process.
+//  - eventually that process transfers control
+//    via swtch back to the scheduler.
+void
+scheduler(void)
+{
+  struct proc *p;
+  struct cpu *c = mycpu(); // 取得本核心的處理器資訊
+  
+  c->proc = 0;
+  for(;;){
+    // Avoid deadlock by ensuring that devices can interrupt.
+    intr_on();
+    // 當回到本排程器時，挑選下一個 RUNNABLE 的行程來執行。
+    for(p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if(p->state == RUNNABLE) {
+        // Switch to chosen process.  It is the process's job
+        // to release its lock and then reacquire it
+        // before jumping back to us.
+        p->state = RUNNING;
+        c->proc = p;
+        swtch(&c->context, &p->context); // 切換給該行程執行。
+
+        // Process is done running for now.
+        // It should have changed its p->state before coming back.
+        c->proc = 0;
+      }
+      release(&p->lock);
+    }
+  }
+}
+```
+
+
 現在，我們已經說明完了《軟體、硬體，時間等三種中斷》的處理方式。
 
 ## 使用者中斷返回 usertrapret()
