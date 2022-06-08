@@ -154,12 +154,12 @@ main() // kernel 的主程式，啟動核心並載入第一個 init 使用者行
 
 ## scheduler()
 
-scheduler() 函數會將處理器核心 (hart) 交給第一個可執行 (RUNNABLE) 的行程。 
+每個核心都會進入 scheduler() 函數，將處理器核心 (hart) 交給行程表中第一個可執行 (RUNNABLE) 的行程。 
 
 kernel/proc.c
 
 ```cpp
-// Per-CPU process scheduler.
+// Per-CPU process scheduler. // 每個 CPU 都有自己的排程器
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
 //  - choose a process to run.
@@ -170,13 +170,13 @@ void
 scheduler(void)
 {
   struct proc *p;
-  struct cpu *c = mycpu();
+  struct cpu *c = mycpu(); // 取得本核心的處理器資訊
   
   c->proc = 0;
   for(;;){
     // Avoid deadlock by ensuring that devices can interrupt.
     intr_on();
-
+    // 當回到本排程器時，挑選下一個 RUNNABLE 的行程來執行。
     for(p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if(p->state == RUNNABLE) {
@@ -185,7 +185,7 @@ scheduler(void)
         // before jumping back to us.
         p->state = RUNNING;
         c->proc = p;
-        swtch(&c->context, &p->context);
+        swtch(&c->context, &p->context); // 切換給該行程執行。
 
         // Process is done running for now.
         // It should have changed its p->state before coming back.
@@ -202,15 +202,15 @@ scheduler(void)
 kernel/swtch.S
 
 ```s
-# Context switch
+# Context switch (內文切換，C 語言呼叫方法如下)
 #
 #   void swtch(struct context *old, struct context *new);
 # 
 # Save current registers in old. Load from new.	
-
-
+# 問題：為何不用儲存全部暫存器？ 
+# 猜測：這應該看編譯器會用到那些暫存器當臨時變數，像是參數 a0..a7 應該就不用保存。
 .globl swtch
-swtch:
+swtch: # 內文切換，保存舊暫存器群，切換到新暫存器群
         sd ra, 0(a0)
         sd sp, 8(a0)
         sd s0, 16(a0)
@@ -242,11 +242,12 @@ swtch:
         ld s11, 104(a1)
         
         ret
+
 ```
 
 xv6 是個 multi-tasking 的多工系統，控制權交給行程之後，有兩種方式可以取回來
 
-1. 該行程主動交還控制權。
+1. 該行程透過系統呼叫主動交還控制權。
 2. 硬體引發外部中斷，於是交還控制權給作業系統。
 3. 時間片段用盡，透過時間中斷強制取回控制權。
 
@@ -260,7 +261,7 @@ kernel/trap.c
 // called from trampoline.S
 //
 void
-usertrap(void)
+usertrap(void) // 使用者中斷 (自陷 trap)
 {
   int which_dev = 0;
 
@@ -269,7 +270,7 @@ usertrap(void)
 
   // send interrupts and exceptions to kerneltrap(),
   // since we're now in the kernel.
-  w_stvec((uint64)kernelvec); // 設定中斷向量為 kernelvec ?
+  w_stvec((uint64)kernelvec); // 設定中斷向量為 kernelvec ，這樣才能從 usermode 跳回 kernel mode.
 
   struct proc *p = myproc(); // 取得目前 process
   
@@ -279,7 +280,7 @@ usertrap(void)
   if(r_scause() == 8){ // 如果是系統呼叫
     // system call
 
-    if(p->killed) // 如果行程已經被殺死
+    if(p->killed) // 如果行程已經被殺死，則呼叫 exit(-1) 離開
       exit(-1);
 
     // sepc points to the ecall instruction,
@@ -293,7 +294,7 @@ usertrap(void)
     syscall(); // 執行系統呼叫
   } else if((which_dev = devintr()) != 0){ // 如果是裝置中斷，呼叫 devintr() 處理之。
     // ok
-  } else { // 否則，錯誤處理
+  } else { // 否則為錯誤，設定 p->killed 並結束本行程
     printf("usertrap(): unexpected scause %p pid=%d\n", r_scause(), p->pid);
     printf("            sepc=%p stval=%p\n", r_sepc(), r_stval());
     p->killed = 1;
@@ -310,7 +311,58 @@ usertrap(void)
 }
 ```
 
-對於第 1 種方式，使用者行程會在進行輸出入等動作時，透過系統呼叫交回控制權給作業系統，這些系統呼叫是由 usys.pl 程式產生出來的組合語言：
+### usertrap 的第 1 種可能  -- 系統呼叫
+
+對於第 1 種方式的系統呼叫，像是 fork() / exit() ... 等情況，會呼叫對應的 sys_fork() / sys_exit() 等系統函數。
+
+這些系統函數被存在 syscalls[] 這個表格中，於是 usertrap 的 syscall() 指令會呼叫進去，執行對應的 sys_fork() / sys_exit() 等函數。
+
+kernel/syscall.c
+
+```cpp
+static uint64 (*syscalls[])(void) = {
+[SYS_fork]    sys_fork,
+[SYS_exit]    sys_exit,
+[SYS_wait]    sys_wait,
+[SYS_pipe]    sys_pipe,
+[SYS_read]    sys_read,
+[SYS_kill]    sys_kill,
+[SYS_exec]    sys_exec,
+[SYS_fstat]   sys_fstat,
+[SYS_chdir]   sys_chdir,
+[SYS_dup]     sys_dup,
+[SYS_getpid]  sys_getpid,
+[SYS_sbrk]    sys_sbrk,
+[SYS_sleep]   sys_sleep,
+[SYS_uptime]  sys_uptime,
+[SYS_open]    sys_open,
+[SYS_write]   sys_write,
+[SYS_mknod]   sys_mknod,
+[SYS_unlink]  sys_unlink,
+[SYS_link]    sys_link,
+[SYS_mkdir]   sys_mkdir,
+[SYS_close]   sys_close,
+};
+
+void
+syscall(void) // 系統呼叫
+{
+  int num;
+  struct proc *p = myproc();
+
+  num = p->trapframe->a7; // a7 中放了系統呼叫代號
+  if(num > 0 && num < NELEM(syscalls) && syscalls[num]) { // 系統呼叫代號正確
+    p->trapframe->a0 = syscalls[num](); // 呼叫該系統呼叫 
+  } else { // 系統呼叫代號錯誤
+    printf("%d %s: unknown sys call %d\n",
+            p->pid, p->name, num);
+    p->trapframe->a0 = -1;
+  }
+}
+
+```
+
+這些系統呼叫是由 usys.pl 程式產生出來的組合語言：
 
 kernel/usys.pl
 
@@ -355,12 +407,11 @@ exit:
 # ...
 ```
 
-當我們呼叫 fork/exit/.... 等系統呼叫時，會將其編號放入 a7 暫存器中，然後執行 ecall 指令。
+所以當我們呼叫 fork / exit /.... 等系統呼叫時，會將其編號放入 a7 暫存器中，然後執行 ecall 指令。
 
 ecall 指令會導致軟體中斷 Software Interrupt (trap) 的發生，軟體中斷時會跳到 trampoline.S 的 uservec 組合語言程式：
 
 ```
-.globl uservec
 uservec:# 進入使用者中斷    
 	#
         # trap.c sets stvec to point here, so
@@ -381,7 +432,7 @@ uservec:# 進入使用者中斷
         sd sp, 48(a0)
         sd gp, 56(a0)
         sd tp, 64(a0)
-        sd t0, 72(a0)
+        sd t0, 72(a0) # 連臨時暫存器 t0-t6, 參數暫存器 a0-a7 都必須存起來
         sd t1, 80(a0)
         sd t2, 88(a0)
         sd s0, 96(a0)
@@ -431,59 +482,13 @@ uservec:# 進入使用者中斷
 
         # jump to usertrap(), which does not return
         jr t0             # 跳到 usertrap()
-
 ``` 
 
-由於 uservec 最後呼叫了 jr t0 (t0 是 usertrap)，於是就會跳到 kernel/trap.c 中的 usertrap 函數去：
-對於系統呼叫的情況，最後會執行 kernel/syscall.c 中的 syscall() 函數：
+由於 uservec 最後呼叫了 jr t0 (t0 是 usertrap)，於是就會跳到 kernel/trap.c 中的 usertrap 函數去。
 
-kernel/syscall.c
+以上過程就是透過 fork/exit/... 等系統呼叫進入 usertrap 的流程。
 
-```cpp
-
-static uint64 (*syscalls[])(void) = {
-[SYS_fork]    sys_fork,
-[SYS_exit]    sys_exit,
-[SYS_wait]    sys_wait,
-[SYS_pipe]    sys_pipe,
-[SYS_read]    sys_read,
-[SYS_kill]    sys_kill,
-[SYS_exec]    sys_exec,
-[SYS_fstat]   sys_fstat,
-[SYS_chdir]   sys_chdir,
-[SYS_dup]     sys_dup,
-[SYS_getpid]  sys_getpid,
-[SYS_sbrk]    sys_sbrk,
-[SYS_sleep]   sys_sleep,
-[SYS_uptime]  sys_uptime,
-[SYS_open]    sys_open,
-[SYS_write]   sys_write,
-[SYS_mknod]   sys_mknod,
-[SYS_unlink]  sys_unlink,
-[SYS_link]    sys_link,
-[SYS_mkdir]   sys_mkdir,
-[SYS_close]   sys_close,
-};
-
-void
-syscall(void) // 系統呼叫
-{
-  int num;
-  struct proc *p = myproc();
-
-  num = p->trapframe->a7; // a7 中放了系統呼叫代號
-  if(num > 0 && num < NELEM(syscalls) && syscalls[num]) { // 系統呼叫代號正確
-    p->trapframe->a0 = syscalls[num](); // 呼叫該系統呼叫 
-  } else { // 系統呼叫代號錯誤
-    printf("%d %s: unknown sys call %d\n",
-            p->pid, p->name, num);
-    p->trapframe->a0 = -1;
-  }
-}
-
-```
-
-所以完成了系統呼叫的動作，同時交還 CPU 控制權給作業系統。
+### usertrap 的第 2 種可能  -- 裝置中斷
 
 對於第 2 種情況的裝置中斷，usertrap() 會呼叫 devintr() 去處理。
 
@@ -541,6 +546,8 @@ devintr() // 裝置中斷
 }
 ```
 
+### usertrap 的第 3 種可能  -- 時間中斷
+
 對於第 3 種情況的時間中斷，也會跳入 kerneltrap() 進而呼叫 devintr()，因此 devintr() 中也有時間中斷的 clockintr() 處理程式。
 
 ```cpp
@@ -576,7 +583,7 @@ wakeup(void *chan)
 }
 ```
 
-而對於那個被中斷的行程而言，usertrap() 會呼叫 yield() 讓出控制權
+而對於那個被時間中斷的行程而言，usertrap() 會呼叫 yield() 讓出控制權
 
 kernel/proc.c
 
@@ -626,13 +633,15 @@ sched(void)
 
 現在，我們已經說明完了《軟體、硬體，時間等三種中斷》的處理方式。
 
+## 使用者中斷返回 usertrapret()
+
 在 usertrap() 的最後一行，會透過 usertrapret() 將控制權交回給使用者行程 (程式碼如下)，這樣就能在該行程完成之後，恢復行程的執行了。
 
 kernel/trap.c
 
 ```cpp
 //
-// return to user space
+// return to user space // 切換回使用者空間
 //
 void
 usertrapret(void)
@@ -645,14 +654,14 @@ usertrapret(void)
   intr_off(); // 禁止裝置中斷
 
   // send syscalls, interrupts, and exceptions to trampoline.S
-  w_stvec(TRAMPOLINE + (uservec - trampoline));
-  // 保存 kernel 的相關暫存器
+  w_stvec(TRAMPOLINE + (uservec - trampoline)); // 設定中斷向量為 uservec ，這樣才能從 kernel mode 跳回 user mode.
+  // 保存該行程的 kernel 相關暫存器，以便下次要再進入核心時使用
   // set up trapframe values that uservec will need when
   // the process next re-enters the kernel.
-  p->trapframe->kernel_satp = r_satp();         // kernel page table
-  p->trapframe->kernel_sp = p->kstack + PGSIZE; // process's kernel stack
-  p->trapframe->kernel_trap = (uint64)usertrap;
-  p->trapframe->kernel_hartid = r_tp();         // hartid for cpuid()
+  p->trapframe->kernel_satp = r_satp();         // kernel page table (核心分頁表)
+  p->trapframe->kernel_sp = p->kstack + PGSIZE; // process's kernel stack (核心堆疊)
+  p->trapframe->kernel_trap = (uint64)usertrap; // 中斷位址
+  p->trapframe->kernel_hartid = r_tp();         // hartid for cpuid() (核心代號)
 
   // set up the registers that trampoline.S's sret will use
   // to get to user space.
@@ -672,7 +681,7 @@ usertrapret(void)
   // jump to trampoline.S at the top of memory, which 
   // switches to the user page table, restores user registers,
   // and switches to user mode with sret.
-  uint64 fn = TRAMPOLINE + (userret - trampoline); // 呼叫 trampoline.S 切換回使用者行程。
+  uint64 fn = TRAMPOLINE + (userret - trampoline); // 呼叫 trampoline.S 的 userret 以切換回使用者行程。
   ((void (*)(uint64,uint64))fn)(TRAPFRAME, satp);
 }
 ```
