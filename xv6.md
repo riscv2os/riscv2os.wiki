@@ -1,5 +1,12 @@
 # RISC-V 處理器上的 xv6 作業系統閱讀筆記 
 
+## 教學影片
+
+* https://www.youtube.com/user/hhp3/playlists
+    * [hhp3:The xv6 kernel](https://www.youtube.com/playlist?list=PLbtzT1TYeoMhTPzyTZboW_j7TPAnjv9XB)
+
+## 學習筆記
+
 * [xv6: 前言 -- 在 RISCV 上從頭設計 C+UNIX 之路](xv6c2unix)
 * [xv6: 行程 -- 核心 kernel -- 從 entry.S 開始追蹤](xv6Kernel)
 * [xv6: 行程 -- 從 init 開始追蹤 fork+exec](xv6ForkExec)
