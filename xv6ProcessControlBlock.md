@@ -86,6 +86,64 @@ myproc(void) { // 傳回目前行程
 
 當執行 fork() 動作時，會分配新的行程：
 
+kernel/proc.c
+
+```c
+// Create a new process, copying the parent.
+// Sets up child kernel stack to return as if from fork() system call.
+int
+fork(void)
+{
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  // Allocate process.
+  if((np = allocproc()) == 0){ // 分配新的子行程
+    return -1;
+  }
+
+  // Copy user memory from parent to child.
+  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){ // 將分頁表複製給子行程。
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz; // 子行程大小和父行程相同
+
+  // copy saved user registers.
+  *(np->trapframe) = *(p->trapframe); // 暫存器也相同
+
+  // Cause fork to return 0 in the child.
+  np->trapframe->a0 = 0; // 子行程的 fork 傳回值應為 0 (注意，父行程傳回值沒修改)
+
+  // increment reference counts on open file descriptors.
+  for(i = 0; i < NOFILE; i++)
+    if(p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]); // 複製檔案表
+  np->cwd = idup(p->cwd); // 複製 cwd 目前目錄 
+
+  safestrcpy(np->name, p->name, sizeof(p->name)); // 複製名稱
+
+  pid = np->pid;
+
+  release(&np->lock);
+
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&np->lock);
+  np->state = RUNNABLE; // 設定子行程為 RUNNABLE
+  release(&np->lock);
+
+  return pid;
+}
+
+```
+
+其中的 allocproc() 真正分配行程表的空間
+
 ```cpp
 // Look in the process table for an UNUSED proc.
 // If found, initialize state required to run in the kernel,
