@@ -1,5 +1,10 @@
 # RISC-V 處理器上的 xv6 作業系統閱讀筆記 
 
+## 書
+
+* 英文版 -- https://pdos.csail.mit.edu/6.828/2020/xv6/book-riscv-rev1.pdf
+    * 中文翻譯 -- http://xv6.dgs.zone/
+
 ## 教學影片
 
 * https://www.youtube.com/user/hhp3/playlists
