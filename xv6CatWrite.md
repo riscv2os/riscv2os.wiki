@@ -404,7 +404,11 @@ static uint64 (*syscalls[])(void) = {
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
 };
+```
 
+註：以上的初始化語法，標準寫法似乎應該是 `[SYS_fork]=sys_fork`, 但上述程式少了 = 仍然可以執行。
+
+```c
 void
 syscall(void)
 {
