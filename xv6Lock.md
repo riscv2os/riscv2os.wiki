@@ -135,6 +135,24 @@ pop_off(void)
 
 ```
 
+push_off() 中的 intr_off() 會禁止中斷，定義在 riscv.h 中
+
+```c
+// enable device interrupts
+static inline void
+intr_on() // 允許中斷
+{
+  w_sstatus(r_sstatus() | SSTATUS_SIE);
+}
+
+// disable device interrupts
+static inline void
+intr_off() // 禁止中斷
+{
+  w_sstatus(r_sstatus() & ~SSTATUS_SIE);
+}
+```
+
 acquire() 中有些編譯器專屬的特殊展開，像是 `__sync_lock_test_and_set(&lk->locked, 1)` 會被展開成以下 RISC-V 的組合語言
 
 ```s
