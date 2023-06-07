@@ -11,9 +11,9 @@
 
 作業系統 (例如 xv6) 在 Hypervisor (例如 qemu) 中執行，xv6 的驅動程式 driver (virtio_disk.c) 會使用 virtio 協定與 qemu 中模擬出的硬碟 device 溝通。
 
-driver 和 device 是生產者/消費者模式， driver 生產資料，寫入記憶體，device 消費資料，從記憶體中讀取。
+driver 和 device 是生產者/消費者模式， driver 生產資料，寫入記憶體，device 消費資料，從記憶體中讀取。但有以下兩種方式：
 
-1. Doorbell: xv6 driver 寫入特定記憶體，要求 qemu device 讀取資料區塊
+1. 門鈴機制 (Doorbell): xv6 driver 寫入特定記憶體，要求 qemu device 讀取資料區塊
 2. 中斷: qemu device 讀完後發中斷給 xv6，讓 xv6 來取回 (消費) 資料。 
 
 在生產者/消費者模式中，需要一個環狀佇列 (Circular Queue)，在 virtio 裡稱為 virt_queue ，其相關資料結構如下：
